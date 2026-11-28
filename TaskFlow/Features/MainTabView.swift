@@ -8,7 +8,7 @@ struct MainTabView: View {
     var body: some View {
         TabView {
             TabSection("Tasks") {
-                Tab("Home", image: "home") {
+                Tab("Home", image: "home.fill") {
                     DomainTasksView(domainName: "Personal")
                 }
                 Tab("Work", systemImage: "briefcase") {

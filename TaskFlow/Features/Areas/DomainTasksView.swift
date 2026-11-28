@@ -166,7 +166,7 @@ struct DomainTasksView: View {
                 }
             }
         } header: {
-            EditorialSectionHeader(title: "Needs attention", subtitle: "Overdue and due today")
+            EditorialSectionHeader(title: "Needs attention")
         }
     }
 
@@ -202,7 +202,7 @@ struct DomainTasksView: View {
                     }
                 }
             } header: {
-                EditorialSectionHeader(title: "Coming up", subtitle: "Tomorrow and the days ahead")
+                EditorialSectionHeader(title: "Coming up")
             }
         }
     }
@@ -483,7 +483,7 @@ struct ListTasksView: View {
                     }
                 }
             } header: {
-                EditorialSectionHeader(title: "Tasks", subtitle: "Open responsibilities")
+                EditorialSectionHeader(title: "Tasks")
             }
 
             if !completedTasks.isEmpty {
@@ -500,7 +500,7 @@ struct ListTasksView: View {
                             .listRowSeparator(.hidden)
                     }
                 } header: {
-                    EditorialSectionHeader(title: "Completed", subtitle: "Done in this list")
+                    EditorialSectionHeader(title: "Completed")
                 }
             }
         }

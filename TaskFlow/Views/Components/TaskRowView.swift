@@ -64,7 +64,6 @@ struct TaskRowView: View {
                 Text(task.safeTitle)
                     .font(.body.weight(task.isCompleted == true ? .regular : .semibold))
                     .foregroundStyle(task.isCompleted == true ? .secondary : .primary)
-                    .strikethrough(task.isCompleted == true, color: .secondary)
                 metadata
             }
             Spacer(minLength: 0)
