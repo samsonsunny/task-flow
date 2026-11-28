@@ -108,16 +108,23 @@ struct DomainTasksView: View {
 
     private var quickCaptureSection: some View {
         Section {
-            QuickCaptureCard(title: $quickTitle, tomorrowCount: tomorrowTaskCount) { destination in
-                createQuickTask(for: destination)
+            QuickCaptureView(
+                title: $quickTitle,
+                domainLabel: displayName,
+                tomorrowCount: tomorrowTaskCount
+            ) { title, destination in
+                createQuickTask(title: title, destination: destination)
             }
-            .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 16, trailing: 20))
+            .listRowInsets(EdgeInsets(top: 14, leading: 20, bottom: 18, trailing: 20))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
         }
     }
 
-    private func createQuickTask(for destination: QuickCaptureDestination) {
+    private func createQuickTask(title: String, destination: QuickCaptureDestination) {
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedTitle.isEmpty else { return }
+
         let calendar = Calendar.current
         let startOfToday = calendar.startOfDay(for: Date())
         let dueDate: Date?
@@ -130,7 +137,7 @@ struct DomainTasksView: View {
             dueDate = nil
         }
         let inbox = domainLists.first { $0.name == "Inbox" } ?? domainLists.first
-        actions.createTask(title: quickTitle, dueDate: dueDate, list: inbox, in: modelContext)
+        actions.createTask(title: trimmedTitle, dueDate: dueDate, list: inbox, in: modelContext)
         quickTitle = ""
     }
 
@@ -298,94 +305,6 @@ struct DomainTasksView: View {
     }
 
     private static let rowInsets = EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: 20)
-}
-
-private enum QuickCaptureDestination {
-    case today
-    case tomorrow
-    case thought
-}
-
-private struct QuickCaptureCard: View {
-    @Binding var title: String
-    let tomorrowCount: Int
-    let onCreate: (QuickCaptureDestination) -> Void
-
-    @FocusState private var isFieldFocused: Bool
-
-    private var canCreate: Bool {
-        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: "bolt.fill")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Color.accentColor)
-                Text("Quick capture")
-                    .font(.headline)
-                Spacer(minLength: 0)
-            }
-            TextField("Capture a task or thought...", text: $title)
-                .textFieldStyle(.plain)
-                .focused($isFieldFocused)
-                .onSubmit { commit(.today) }
-                .padding(12)
-                .background(Color(uiColor: .systemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            HStack(spacing: 6) {
-                quickButton(.today, label: "Today", systemImage: "sun.max.fill")
-                quickButton(.tomorrow, label: "Tomorrow", systemImage: "sunrise.fill")
-                quickButton(.thought, label: "Thought", systemImage: "note.text")
-            }
-            Text(tomorrowCount == 0 ? "Nothing planned for tomorrow yet" : "\(tomorrowCount) planned for tomorrow")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        .padding(14)
-        .background(Color(uiColor: .secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-
-    private func commit(_ destination: QuickCaptureDestination) {
-        guard canCreate else { return }
-        onCreate(destination)
-        isFieldFocused = false
-    }
-
-    private func quickButton(_ destination: QuickCaptureDestination, label: String, systemImage: String) -> some View {
-        Button {
-            commit(destination)
-        } label: {
-            HStack(spacing: 4) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 12, weight: .semibold))
-                Text(label)
-                    .lineLimit(1)
-            }
-            .font(.caption.weight(.semibold))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 9)
-            .foregroundStyle(Color.accentColor)
-            .background(Color.accentColor.opacity(canCreate ? 0.14 : 0.06))
-            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .disabled(!canCreate)
-        .accessibilityLabel(accessibilityLabel(for: destination))
-    }
-
-    private func accessibilityLabel(for destination: QuickCaptureDestination) -> String {
-        switch destination {
-        case .today:
-            return "Add task for today"
-        case .tomorrow:
-            return "Add task for tomorrow"
-        case .thought:
-            return "Save thought to Inbox"
-        }
-    }
 }
 
 private struct UpcomingGroup: Identifiable {
