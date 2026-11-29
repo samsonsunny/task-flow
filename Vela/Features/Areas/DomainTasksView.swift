@@ -8,7 +8,6 @@ struct DomainTasksView: View {
     @Query(sort: \TaskItem.createdAt, order: .reverse) private var tasks: [TaskItem]
 
     @State private var showingNewTask = false
-    @State private var quickTitle = ""
     @State private var searchText = ""
     @State private var actions = TaskActionsViewModel()
 
@@ -60,11 +59,6 @@ struct DomainTasksView: View {
         }
     }
 
-    private var tomorrowTaskCount: Int {
-        let calendar = Calendar.current
-        return openTasks.filter { calendar.isDateInTomorrow($0.safeDueDate) }.count
-    }
-
     private var completedTasks: [TaskItem] {
         domainTasks
             .filter { $0.isCompleted == true }
@@ -92,7 +86,6 @@ struct DomainTasksView: View {
                 if isSearching {
                     searchSection
                 } else {
-                    quickCaptureSection
                     attentionSection
                     upcomingSection
                     listsSection
@@ -143,41 +136,6 @@ struct DomainTasksView: View {
         } header: {
             EditorialSectionHeader(title: "Search Results")
         }
-    }
-
-    private var quickCaptureSection: some View {
-        Section {
-            QuickCaptureView(
-                title: $quickTitle,
-                domainLabel: "Work",
-                tomorrowCount: tomorrowTaskCount
-            ) { title, destination in
-                createQuickTask(title: title, destination: destination)
-            }
-            .listRowInsets(EdgeInsets(top: 14, leading: 20, bottom: 18, trailing: 20))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-        }
-    }
-
-    private func createQuickTask(title: String, destination: QuickCaptureDestination) {
-        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedTitle.isEmpty else { return }
-
-        let calendar = Calendar.current
-        let startOfToday = calendar.startOfDay(for: Date())
-        let dueDate: Date?
-        switch destination {
-        case .today:
-            dueDate = startOfToday
-        case .tomorrow:
-            dueDate = calendar.date(byAdding: .day, value: 1, to: startOfToday) ?? startOfToday
-        case .thought:
-            dueDate = nil
-        }
-        let inbox = domainLists.first { $0.name == "Inbox" } ?? domainLists.first
-        actions.createTask(title: trimmedTitle, dueDate: dueDate, list: inbox, in: modelContext)
-        quickTitle = ""
     }
 
     @ViewBuilder

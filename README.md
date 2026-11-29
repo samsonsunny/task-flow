@@ -1,11 +1,11 @@
 # Vela
 
 
-Vela is a SwiftUI work task manager for iOS focused on three goals: capture work tasks or thoughts quickly, finish what is due today, and plan tomorrow. Data is stored with SwiftData and synced through a private CloudKit database.
+Vela is a SwiftUI work task manager for iOS focused on capturing work tasks, finishing what is due today, and planning tomorrow. Data is stored with SwiftData and synced through a private CloudKit database.
 
 ## Product Overview
 
-Vela keeps capture effortless: add a work task for today, tomorrow, or save an undated thought to the Work Inbox. The single Work page surfaces overdue and due-today tasks first, then shows tomorrow and later days with no tab bar. Search lives inline on that same page. The UI emphasizes clarity and low friction.
+The single Work page surfaces overdue and due-today tasks first, then shows tomorrow and later days with no tab bar. Search lives inline on that same page. The UI emphasizes clarity and low friction.
 
 ## Key Features
 
@@ -13,7 +13,6 @@ Vela keeps capture effortless: add a work task for today, tomorrow, or save an u
 - Exactly one permanent domain: Work
 - Projects/lists as optional organization inside Work
 - Work task surface with title-only needs-attention, upcoming, list, and completed sections
-- Quick capture on Work saves to the Work Inbox: due today, tomorrow, or as an undated thought (Return adds for today)
 - Needs-attention and coming-up sections show what to finish today and what is planned for tomorrow
 - One Work Inbox bucket for tasks created without a project
 - Legacy Personal groups fold into Work on launch; duplicate Inboxes merge into the Work Inbox
