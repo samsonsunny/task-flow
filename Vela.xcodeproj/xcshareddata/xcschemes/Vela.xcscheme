@@ -16,9 +16,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "226A11DA2EAE0C2F00B7573F"
-               BuildableName = "TaskFlow.app"
-               BlueprintName = "TaskFlow"
-               ReferencedContainer = "container:TaskFlow.xcodeproj">
+               BuildableName = "Vela.app"
+               BlueprintName = "Vela"
+               ReferencedContainer = "container:Vela.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -36,9 +36,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "226A11EB2EAE0C3000B7573F"
-               BuildableName = "TaskFlowTests.xctest"
-               BlueprintName = "TaskFlowTests"
-               ReferencedContainer = "container:TaskFlow.xcodeproj">
+               BuildableName = "VelaTests.xctest"
+               BlueprintName = "VelaTests"
+               ReferencedContainer = "container:Vela.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -47,9 +47,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "226A11F52EAE0C3000B7573F"
-               BuildableName = "TaskFlowUITests.xctest"
-               BlueprintName = "TaskFlowUITests"
-               ReferencedContainer = "container:TaskFlow.xcodeproj">
+               BuildableName = "VelaUITests.xctest"
+               BlueprintName = "VelaUITests"
+               ReferencedContainer = "container:Vela.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -69,9 +69,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "226A11DA2EAE0C2F00B7573F"
-            BuildableName = "TaskFlow.app"
-            BlueprintName = "TaskFlow"
-            ReferencedContainer = "container:TaskFlow.xcodeproj">
+            BuildableName = "Vela.app"
+            BlueprintName = "Vela"
+            ReferencedContainer = "container:Vela.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -86,9 +86,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "226A11DA2EAE0C2F00B7573F"
-            BuildableName = "TaskFlow.app"
-            BlueprintName = "TaskFlow"
-            ReferencedContainer = "container:TaskFlow.xcodeproj">
+            BuildableName = "Vela.app"
+            BlueprintName = "Vela"
+            ReferencedContainer = "container:Vela.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

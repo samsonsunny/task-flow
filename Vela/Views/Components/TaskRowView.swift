@@ -50,10 +50,9 @@ final class TaskActionsViewModel {
     }
 }
 
-/// One row for Work, Home, Search, and list details.
+/// One row for Work, search, and list details.
 struct TaskRowView: View {
     let task: TaskItem
-    var showsDomain = false
     var dateStyle: Date.FormatStyle.DateStyle = .abbreviated
     var onToggle: (() -> Void)?
 
@@ -110,9 +109,6 @@ struct TaskRowView: View {
             if let dueDateLabel {
                 Text(dueDateLabel)
                     .foregroundStyle(isDueToday && task.isCompleted != true ? Color.accentColor : Color.secondary)
-            }
-            if showsDomain, let domain = task.reminderList?.group?.name {
-                Text(domain == "Personal" ? "Home" : domain)
             }
             if task.safeIsFlagged {
                 Image(systemName: "flag.fill")

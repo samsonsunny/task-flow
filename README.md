@@ -1,21 +1,23 @@
-# TaskFlow
+# Vela
 
 
-TaskFlow is a SwiftUI task manager for iOS focused on three goals: capture tasks or thoughts quickly, finish what is due today, and plan tomorrow. Data is stored with SwiftData and synced through a private CloudKit database.
+Vela is a SwiftUI work task manager for iOS focused on three goals: capture work tasks or thoughts quickly, finish what is due today, and plan tomorrow. Data is stored with SwiftData and synced through a private CloudKit database.
 
 ## Product Overview
 
-TaskFlow keeps capture effortless: add a task for today, tomorrow, or save an undated thought to the Inbox. The Home and Work pages surface overdue and due-today tasks first, then show tomorrow and later days without adding extra tabs. The UI emphasizes clarity and low friction.
+Vela keeps capture effortless: add a work task for today, tomorrow, or save an undated thought to the Work Inbox. The single Work page surfaces overdue and due-today tasks first, then shows tomorrow and later days with no tab bar. Search lives inline on that same page. The UI emphasizes clarity and low friction.
 
 ## Key Features
 
-- Fixed grouped navigation: Tasks holds `Personal` (shown as Home) then `Work`; `Search` is a separate search tab
-- Exactly two permanent domains: Work and Personal
-- Projects/lists as optional organization inside a domain
-- Domain task surfaces with title-only needs-attention, upcoming, list, and completed sections
-- Quick capture on Home and Work saves to that domain's Inbox: due today, tomorrow, or as an undated thought (Return adds for today)
+- Single-page app: one Work screen, no tab bar and no separate Search screen
+- Exactly one permanent domain: Work
+- Projects/lists as optional organization inside Work
+- Work task surface with title-only needs-attention, upcoming, list, and completed sections
+- Quick capture on Work saves to the Work Inbox: due today, tomorrow, or as an undated thought (Return adds for today)
 - Needs-attention and coming-up sections show what to finish today and what is planned for tomorrow
-- Per-domain Inbox bucket for tasks created without a project
+- One Work Inbox bucket for tasks created without a project
+- Legacy Personal groups fold into Work on launch; duplicate Inboxes merge into the Work Inbox
+- Inline search on the Work page filters tasks by title and notes
 - Full task capture sheet with title, due date, and list selection
 - Local storage via SwiftData with iCloud sync
 
@@ -25,16 +27,16 @@ TaskFlow keeps capture effortless: add a task for today, tomorrow, or save an un
 
 ## Data & Sync
 
-TaskFlow uses SwiftData with a private CloudKit database for sync across devices signed in to the same Apple ID. The versioned schema is `TaskFlowSchemaV10` in `TaskFlow/Models/TaskItem.swift`.
+Vela uses SwiftData with a private CloudKit database for sync across devices signed in to the same Apple ID. The versioned schema is `VelaSchemaV10` in `Vela/Models/TaskItem.swift`. Removing the Personal domain is a data migration only: no schema version bump is required.
 
 ## Project Structure
 
-- `TaskFlow/App`: App entry point and root views
-- `TaskFlow/Features`: Feature folders (View + ViewModel co-located)
-- `TaskFlow/Models`: SwiftData schema, models, and derived helpers
-- `TaskFlow/Views/Components`: Shared UI components
-- `TaskFlow/DesignSystem`: Shared editorial styling
-- `TaskFlow/Assets.xcassets`: Color sets and custom tab symbols
+- `Vela/App`: App entry point and root views
+- `Vela/Features`: Feature folders (View + ViewModel co-located)
+- `Vela/Models`: SwiftData schema, models, and derived helpers
+- `Vela/Views/Components`: Shared UI components
+- `Vela/DesignSystem`: Shared editorial styling
+- `Vela/Assets.xcassets`: Color sets and app symbols
 
 ## AI Agent Navigation
 
@@ -42,13 +44,13 @@ TaskFlow uses SwiftData with a private CloudKit database for sync across devices
 
 ## Color System
 
-Color sets live in `TaskFlow/Assets.xcassets` (for example `primaryAction`, `appBackground`, `surface`, `textPrimary`, `border`). Views use SwiftUI semantic colors and `Color.accentColor`; shared editorial styling lives in `TaskFlow/DesignSystem/EditorialStyle.swift`.
+Color sets live in `Vela/Assets.xcassets` (for example `primaryAction`, `appBackground`, `surface`, `textPrimary`, `border`). Views use SwiftUI semantic colors and `Color.accentColor`; shared editorial styling lives in `Vela/DesignSystem/EditorialStyle.swift`.
 
 ## Getting Started
 
-1. Open `TaskFlow.xcodeproj` in Xcode.
+1. Open `Vela.xcodeproj` in Xcode.
 2. Select an iOS target.
-3. Build and run, or use `xcodebuild -project TaskFlow.xcodeproj -scheme TaskFlow -destination 'generic/platform=iOS Simulator' build`.
+3. Build and run, or use `xcodebuild -project Vela.xcodeproj -scheme Vela -destination 'generic/platform=iOS Simulator' build`.
 
 Build, test, release, and publishing commands are listed in `ai/manifest.json`.
 
@@ -62,7 +64,7 @@ Trunk-based development with a single permanent branch:
 
 ## Versioning
 
-The version is whatever is committed in `MARKETING_VERSION` inside `TaskFlow.xcodeproj/project.pbxproj`.
+The version is whatever is committed in `MARKETING_VERSION` inside `Vela.xcodeproj/project.pbxproj`.
 
 - Email-agent commits set `MARKETING_VERSION` to today's `YY.M.DD` before committing
 - Manual daily commits should do the same

@@ -2,22 +2,19 @@ import SwiftData
 import SwiftUI
 
 struct DomainTasksView: View {
-    let domainName: String
-
     @Environment(\.modelContext) private var modelContext
     @Query private var lists: [ReminderList]
+    @Query private var groups: [ReminderListGroup]
     @Query(sort: \TaskItem.createdAt, order: .reverse) private var tasks: [TaskItem]
 
     @State private var showingNewTask = false
     @State private var quickTitle = ""
+    @State private var searchText = ""
     @State private var actions = TaskActionsViewModel()
-
-    private var isWork: Bool { domainName == "Work" }
-    private var displayName: String { isWork ? "Work" : "Home" }
 
     private var domainLists: [ReminderList] {
         lists
-            .filter { $0.group?.name == domainName }
+            .filter { $0.group?.name == "Work" }
             .sorted { lhs, rhs in
                 let leftOrder = Int(lhs.sortOrder ?? "") ?? Int.max
                 let rightOrder = Int(rhs.sortOrder ?? "") ?? Int.max
@@ -27,7 +24,7 @@ struct DomainTasksView: View {
     }
 
     private var domainTasks: [TaskItem] {
-        tasks.filter { $0.reminderList?.group?.name == domainName }
+        tasks.filter { $0.reminderList?.group?.name == "Work" }
     }
 
     private var openTasks: [TaskItem] {
@@ -76,19 +73,37 @@ struct DomainTasksView: View {
             }
     }
 
+    private var isSearching: Bool {
+        !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private var searchResults: [TaskItem] {
+        let needle = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !needle.isEmpty else { return [] }
+        return domainTasks.filter { task in
+            task.safeTitle.localizedCaseInsensitiveContains(needle)
+                || task.safeDescription.localizedCaseInsensitiveContains(needle)
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List {
-                quickCaptureSection
-                attentionSection
-                upcomingSection
-                listsSection
-                completedSection
+                if isSearching {
+                    searchSection
+                } else {
+                    quickCaptureSection
+                    attentionSection
+                    upcomingSection
+                    listsSection
+                    completedSection
+                }
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(Color(uiColor: .systemGroupedBackground).opacity(0.4))
-            .navigationTitle(displayName)
+            .navigationTitle("Work")
+            .searchable(text: $searchText, prompt: "Search Work Tasks")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -100,9 +115,33 @@ struct DomainTasksView: View {
                 }
             }
             .sheet(isPresented: $showingNewTask) {
-                NewTaskSheet(defaultDomain: domainName)
+                NewTaskSheet()
             }
             .animation(.easeOut(duration: 0.2), value: actions.revision)
+            .task {
+                ensureWorkDomain()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var searchSection: some View {
+        Section {
+            if searchResults.isEmpty {
+                Text("No tasks match \"\(searchText)\".")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 4)
+                    .listRowInsets(Self.rowInsets)
+                    .listRowBackground(Color(uiColor: .systemBackground))
+                    .listRowSeparator(.hidden)
+            } else {
+                ForEach(searchResults) { task in
+                    taskRow(task)
+                }
+            }
+        } header: {
+            EditorialSectionHeader(title: "Search Results")
         }
     }
 
@@ -110,7 +149,7 @@ struct DomainTasksView: View {
         Section {
             QuickCaptureView(
                 title: $quickTitle,
-                domainLabel: displayName,
+                domainLabel: "Work",
                 tomorrowCount: tomorrowTaskCount
             ) { title, destination in
                 createQuickTask(title: title, destination: destination)
@@ -145,7 +184,7 @@ struct DomainTasksView: View {
     private var attentionSection: some View {
         Section {
             if attentionTasks.isEmpty {
-                Text(isWork ? "No immediate pressure. Your focus is clear." : "Nothing needs your attention right now.")
+                Text("No immediate pressure. Your focus is clear.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 4)
@@ -160,8 +199,7 @@ struct DomainTasksView: View {
                     NavigationLink {
                         TaskCollectionView(
                             title: "Needs attention",
-                            tasks: attentionTasks,
-                            domainName: domainName
+                            tasks: attentionTasks
                         )
                     } label: {
                         Text("View all \(attentionTasks.count) items")
@@ -196,8 +234,7 @@ struct DomainTasksView: View {
                         NavigationLink {
                             TaskCollectionView(
                                 title: group.title,
-                                tasks: group.tasks,
-                                domainName: domainName
+                                tasks: group.tasks
                             )
                         } label: {
                             Text("See all \(group.tasks.count) on \(group.title)")
@@ -218,7 +255,7 @@ struct DomainTasksView: View {
     private var listsSection: some View {
         Section {
             if domainLists.isEmpty {
-                Text("No lists yet. Everything lives in \(displayName) until you need more structure.")
+                Text("No lists yet. Everything lives in Work until you need more structure.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 4)
@@ -228,7 +265,7 @@ struct DomainTasksView: View {
             } else {
                 ForEach(domainLists) { list in
                     NavigationLink {
-                        ListTasksView(list: list, domainName: domainName)
+                        ListTasksView(list: list)
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "square.stack.3d.up")
@@ -260,7 +297,7 @@ struct DomainTasksView: View {
     private var completedSection: some View {
         Section {
             if completedTasks.isEmpty {
-                Text(isWork ? "Completed work will appear here." : "Finished tasks will appear here.")
+                Text("Completed work will appear here.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 4)
@@ -275,8 +312,7 @@ struct DomainTasksView: View {
                     NavigationLink {
                         TaskCollectionView(
                             title: "Completed",
-                            tasks: completedTasks,
-                            domainName: domainName
+                            tasks: completedTasks
                         )
                     } label: {
                         Text("See all \(completedTasks.count) completed")
@@ -305,6 +341,42 @@ struct DomainTasksView: View {
     }
 
     private static let rowInsets = EdgeInsets(top: 10, leading: 20, bottom: 10, trailing: 20)
+
+    private func ensureWorkDomain() {
+        let work: ReminderListGroup
+        if let existing = groups.first(where: { $0.name == "Work" }) {
+            work = existing
+        } else {
+            work = ReminderListGroup(name: "Work", sortOrder: "0")
+            modelContext.insert(work)
+        }
+
+        if !work.listsArray.contains(where: { $0.name == "Inbox" }) {
+            let inbox = ReminderList(name: "Inbox", sortOrder: "0", group: work)
+            work.lists = (work.lists ?? []) + [inbox]
+        }
+        let workInbox = work.listsArray.first { $0.name == "Inbox" }
+
+        for group in groups where group.persistentModelID != work.persistentModelID {
+            fold(group, into: work, workInbox: workInbox)
+            modelContext.delete(group)
+        }
+
+        try? modelContext.save()
+    }
+
+    private func fold(_ group: ReminderListGroup, into work: ReminderListGroup, workInbox: ReminderList?) {
+        for list in group.listsArray {
+            if list.name == "Inbox", let workInbox, list.persistentModelID != workInbox.persistentModelID {
+                for task in list.remindersArray {
+                    task.reminderList = workInbox
+                }
+                modelContext.delete(list)
+            } else {
+                list.group = work
+            }
+        }
+    }
 }
 
 private struct UpcomingGroup: Identifiable {
@@ -322,8 +394,6 @@ private struct UpcomingGroup: Identifiable {
 struct TaskCollectionView: View {
     let title: String
     let tasks: [TaskItem]
-    let domainName: String
-    var showsDomain = false
 
     @Environment(\.modelContext) private var modelContext
     @State private var actions = TaskActionsViewModel()
@@ -337,7 +407,7 @@ struct TaskCollectionView: View {
                     .listRowSeparator(.hidden)
             } else {
                 ForEach(tasks) { task in
-                    TaskRowView(task: task, showsDomain: showsDomain)
+                    TaskRowView(task: task)
                         .taskActions(
                             task: task,
                             onToggle: { actions.toggleCompletion(for: task, in: modelContext) },
@@ -360,7 +430,6 @@ struct TaskCollectionView: View {
 
 struct ListTasksView: View {
     let list: ReminderList
-    let domainName: String
 
     @Environment(\.modelContext) private var modelContext
     @Query private var tasks: [TaskItem]

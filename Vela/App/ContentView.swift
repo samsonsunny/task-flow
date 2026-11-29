@@ -2,25 +2,12 @@ import SwiftUI
 import SwiftData
 
 struct ContentView: View {
-    @State private var isReady = false
-
     var body: some View {
-        Group {
-            if isReady {
-                MainTabView()
-            } else {
-                ProgressView()
-            }
-        }
-        .task {
-            isReady = true
-        }
+        DomainTasksView()
     }
 }
 
 struct NewTaskSheet: View {
-    let defaultDomain: String?
-
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \ReminderList.sortOrder, order: .forward) private var lists: [ReminderList]
@@ -30,6 +17,10 @@ struct NewTaskSheet: View {
     @State private var dueDate = Date()
     @State private var selectedListID: PersistentIdentifier?
     @State private var actions = TaskActionsViewModel()
+
+    private var workLists: [ReminderList] {
+        lists.filter { $0.group?.name == "Work" }
+    }
 
     var body: some View {
         NavigationStack {
@@ -48,7 +39,7 @@ struct NewTaskSheet: View {
                 Section("List") {
                     Picker("List", selection: $selectedListID) {
                         Text("None").tag(Optional<PersistentIdentifier>.none)
-                        ForEach(lists) { list in
+                        ForEach(workLists) { list in
                             Text(list.name).tag(Optional(list.persistentModelID))
                         }
                     }
@@ -56,7 +47,7 @@ struct NewTaskSheet: View {
             }
             .onAppear {
                 if selectedListID == nil {
-                    selectedListID = lists.first { $0.group?.name == defaultDomain }?.persistentModelID
+                    selectedListID = (workLists.first { $0.name == "Inbox" } ?? workLists.first)?.persistentModelID
                 }
             }
             .navigationTitle("New Task")
@@ -73,7 +64,7 @@ struct NewTaskSheet: View {
     }
 
     private func addTask() {
-        let list = lists.first { $0.persistentModelID == selectedListID }
+        let list = workLists.first { $0.persistentModelID == selectedListID }
         actions.createTask(
             title: title,
             dueDate: hasDueDate ? dueDate : nil,

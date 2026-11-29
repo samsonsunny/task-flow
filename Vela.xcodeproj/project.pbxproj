@@ -12,41 +12,41 @@
 			containerPortal = 226A11D32EAE0C2F00B7573F /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 226A11DA2EAE0C2F00B7573F;
-			remoteInfo = TaskFlow;
+			remoteInfo = Vela;
 		};
 		226A11F72EAE0C3000B7573F /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 226A11D32EAE0C2F00B7573F /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 226A11DA2EAE0C2F00B7573F;
-			remoteInfo = TaskFlow;
+			remoteInfo = Vela;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		226A11DB2EAE0C2F00B7573F /* TaskFlow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TaskFlow.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		226A11EC2EAE0C3000B7573F /* TaskFlowTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TaskFlowTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		226A11F62EAE0C3000B7573F /* TaskFlowUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TaskFlowUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		226A11DB2EAE0C2F00B7573F /* Vela.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Vela.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		226A11EC2EAE0C3000B7573F /* VelaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VelaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		226A11F62EAE0C3000B7573F /* VelaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VelaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		226A120D2EAE2AB400B7573F /* CloudKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CloudKit.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/CloudKit.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		226A11FE2EAE0C3000B7573F /* Exceptions for "TaskFlow" folder in "TaskFlow" target */ = {
+		226A11FE2EAE0C3000B7573F /* Exceptions for "Vela" folder in "Vela" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = 226A11DA2EAE0C2F00B7573F /* TaskFlow */;
+			target = 226A11DA2EAE0C2F00B7573F /* Vela */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		226A11DD2EAE0C2F00B7573F /* TaskFlow */ = {
+		226A11DD2EAE0C2F00B7573F /* Vela */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				226A11FE2EAE0C3000B7573F /* Exceptions for "TaskFlow" folder in "TaskFlow" target */,
+				226A11FE2EAE0C3000B7573F /* Exceptions for "Vela" folder in "Vela" target */,
 			);
-			path = TaskFlow;
+			path = Vela;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -79,7 +79,7 @@
 		226A11D22EAE0C2F00B7573F = {
 			isa = PBXGroup;
 			children = (
-				226A11DD2EAE0C2F00B7573F /* TaskFlow */,
+				226A11DD2EAE0C2F00B7573F /* Vela */,
 				226A120C2EAE2AB300B7573F /* Frameworks */,
 				226A11DC2EAE0C2F00B7573F /* Products */,
 			);
@@ -88,9 +88,9 @@
 		226A11DC2EAE0C2F00B7573F /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				226A11DB2EAE0C2F00B7573F /* TaskFlow.app */,
-				226A11EC2EAE0C3000B7573F /* TaskFlowTests.xctest */,
-				226A11F62EAE0C3000B7573F /* TaskFlowUITests.xctest */,
+				226A11DB2EAE0C2F00B7573F /* Vela.app */,
+				226A11EC2EAE0C3000B7573F /* VelaTests.xctest */,
+				226A11F62EAE0C3000B7573F /* VelaUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -106,9 +106,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		226A11DA2EAE0C2F00B7573F /* TaskFlow */ = {
+		226A11DA2EAE0C2F00B7573F /* Vela */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 226A11FF2EAE0C3000B7573F /* Build configuration list for PBXNativeTarget "TaskFlow" */;
+			buildConfigurationList = 226A11FF2EAE0C3000B7573F /* Build configuration list for PBXNativeTarget "Vela" */;
 			buildPhases = (
 				226A11D72EAE0C2F00B7573F /* Sources */,
 				226A11D82EAE0C2F00B7573F /* Frameworks */,
@@ -119,18 +119,18 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				226A11DD2EAE0C2F00B7573F /* TaskFlow */,
+				226A11DD2EAE0C2F00B7573F /* Vela */,
 			);
-			name = TaskFlow;
+			name = Vela;
 			packageProductDependencies = (
 			);
-			productName = TaskFlow;
-			productReference = 226A11DB2EAE0C2F00B7573F /* TaskFlow.app */;
+			productName = Vela;
+			productReference = 226A11DB2EAE0C2F00B7573F /* Vela.app */;
 			productType = "com.apple.product-type.application";
 		};
-		226A11EB2EAE0C3000B7573F /* TaskFlowTests */ = {
+		226A11EB2EAE0C3000B7573F /* VelaTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 226A12042EAE0C3000B7573F /* Build configuration list for PBXNativeTarget "TaskFlowTests" */;
+			buildConfigurationList = 226A12042EAE0C3000B7573F /* Build configuration list for PBXNativeTarget "VelaTests" */;
 			buildPhases = (
 				226A11E82EAE0C3000B7573F /* Sources */,
 				226A11E92EAE0C3000B7573F /* Frameworks */,
@@ -141,16 +141,16 @@
 			dependencies = (
 				226A11EE2EAE0C3000B7573F /* PBXTargetDependency */,
 			);
-			name = TaskFlowTests;
+			name = VelaTests;
 			packageProductDependencies = (
 			);
-			productName = TaskFlowTests;
-			productReference = 226A11EC2EAE0C3000B7573F /* TaskFlowTests.xctest */;
+			productName = VelaTests;
+			productReference = 226A11EC2EAE0C3000B7573F /* VelaTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		226A11F52EAE0C3000B7573F /* TaskFlowUITests */ = {
+		226A11F52EAE0C3000B7573F /* VelaUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 226A12072EAE0C3000B7573F /* Build configuration list for PBXNativeTarget "TaskFlowUITests" */;
+			buildConfigurationList = 226A12072EAE0C3000B7573F /* Build configuration list for PBXNativeTarget "VelaUITests" */;
 			buildPhases = (
 				226A11F22EAE0C3000B7573F /* Sources */,
 				226A11F32EAE0C3000B7573F /* Frameworks */,
@@ -161,11 +161,11 @@
 			dependencies = (
 				226A11F82EAE0C3000B7573F /* PBXTargetDependency */,
 			);
-			name = TaskFlowUITests;
+			name = VelaUITests;
 			packageProductDependencies = (
 			);
-			productName = TaskFlowUITests;
-			productReference = 226A11F62EAE0C3000B7573F /* TaskFlowUITests.xctest */;
+			productName = VelaUITests;
+			productReference = 226A11F62EAE0C3000B7573F /* VelaUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -197,7 +197,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 226A11D62EAE0C2F00B7573F /* Build configuration list for PBXProject "TaskFlow" */;
+			buildConfigurationList = 226A11D62EAE0C2F00B7573F /* Build configuration list for PBXProject "Vela" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -211,9 +211,9 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				226A11DA2EAE0C2F00B7573F /* TaskFlow */,
-				226A11EB2EAE0C3000B7573F /* TaskFlowTests */,
-				226A11F52EAE0C3000B7573F /* TaskFlowUITests */,
+				226A11DA2EAE0C2F00B7573F /* Vela */,
+				226A11EB2EAE0C3000B7573F /* VelaTests */,
+				226A11F52EAE0C3000B7573F /* VelaUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -269,12 +269,12 @@
 /* Begin PBXTargetDependency section */
 		226A11EE2EAE0C3000B7573F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 226A11DA2EAE0C2F00B7573F /* TaskFlow */;
+			target = 226A11DA2EAE0C2F00B7573F /* Vela */;
 			targetProxy = 226A11ED2EAE0C3000B7573F /* PBXContainerItemProxy */;
 		};
 		226A11F82EAE0C3000B7573F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 226A11DA2EAE0C2F00B7573F /* TaskFlow */;
+			target = 226A11DA2EAE0C2F00B7573F /* Vela */;
 			targetProxy = 226A11F72EAE0C3000B7573F /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -286,15 +286,15 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
-				CODE_SIGN_ENTITLEMENTS = TaskFlow/TaskFlow.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Vela/Vela.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 63W4NX9ZR9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = TaskFlow/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Wednesday;
+				INFOPLIST_FILE = Vela/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Vela;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -309,7 +309,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				MARKETING_VERSION = 26.11.28;
+				MARKETING_VERSION = 26.11.29;
 				PRODUCT_BUNDLE_IDENTIFIER = com.samson.wednesday;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -333,15 +333,15 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
-				CODE_SIGN_ENTITLEMENTS = TaskFlow/TaskFlow.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Vela/Vela.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 63W4NX9ZR9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = TaskFlow/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Wednesday;
+				INFOPLIST_FILE = Vela/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Vela;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -356,7 +356,7 @@
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				MARKETING_VERSION = 26.11.28;
+				MARKETING_VERSION = 26.11.29;
 				PRODUCT_BUNDLE_IDENTIFIER = com.samson.wednesday;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -499,8 +499,8 @@
 				DEVELOPMENT_TEAM = 63W4NX9ZR9;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 26.11.28;
-				PRODUCT_BUNDLE_IDENTIFIER = com.samsonsunny.app.TaskFlowTests;
+				MARKETING_VERSION = 26.11.29;
+				PRODUCT_BUNDLE_IDENTIFIER = com.samsonsunny.app.VelaTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -510,7 +510,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TaskFlow.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TaskFlow";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Vela.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Vela";
 			};
 			name = Debug;
 		};
@@ -523,8 +523,8 @@
 				DEVELOPMENT_TEAM = 63W4NX9ZR9;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 26.11.28;
-				PRODUCT_BUNDLE_IDENTIFIER = com.samsonsunny.app.TaskFlowTests;
+				MARKETING_VERSION = 26.11.29;
+				PRODUCT_BUNDLE_IDENTIFIER = com.samsonsunny.app.VelaTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -534,7 +534,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TaskFlow.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TaskFlow";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Vela.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Vela";
 			};
 			name = Release;
 		};
@@ -546,8 +546,8 @@
 				DEVELOPMENT_TEAM = 63W4NX9ZR9;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 26.11.28;
-				PRODUCT_BUNDLE_IDENTIFIER = com.samsonsunny.app.TaskFlowUITests;
+				MARKETING_VERSION = 26.11.29;
+				PRODUCT_BUNDLE_IDENTIFIER = com.samsonsunny.app.VelaUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -557,7 +557,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = TaskFlow;
+				TEST_TARGET_NAME = Vela;
 			};
 			name = Debug;
 		};
@@ -569,8 +569,8 @@
 				DEVELOPMENT_TEAM = 63W4NX9ZR9;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 26.11.28;
-				PRODUCT_BUNDLE_IDENTIFIER = com.samsonsunny.app.TaskFlowUITests;
+				MARKETING_VERSION = 26.11.29;
+				PRODUCT_BUNDLE_IDENTIFIER = com.samsonsunny.app.VelaUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -580,14 +580,14 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = TaskFlow;
+				TEST_TARGET_NAME = Vela;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		226A11D62EAE0C2F00B7573F /* Build configuration list for PBXProject "TaskFlow" */ = {
+		226A11D62EAE0C2F00B7573F /* Build configuration list for PBXProject "Vela" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				226A12022EAE0C3000B7573F /* Debug */,
@@ -596,7 +596,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		226A11FF2EAE0C3000B7573F /* Build configuration list for PBXNativeTarget "TaskFlow" */ = {
+		226A11FF2EAE0C3000B7573F /* Build configuration list for PBXNativeTarget "Vela" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				226A12002EAE0C3000B7573F /* Debug */,
@@ -605,7 +605,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		226A12042EAE0C3000B7573F /* Build configuration list for PBXNativeTarget "TaskFlowTests" */ = {
+		226A12042EAE0C3000B7573F /* Build configuration list for PBXNativeTarget "VelaTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				226A12052EAE0C3000B7573F /* Debug */,
@@ -614,7 +614,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		226A12072EAE0C3000B7573F /* Build configuration list for PBXNativeTarget "TaskFlowUITests" */ = {
+		226A12072EAE0C3000B7573F /* Build configuration list for PBXNativeTarget "VelaUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				226A12082EAE0C3000B7573F /* Debug */,

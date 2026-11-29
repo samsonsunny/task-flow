@@ -687,8 +687,8 @@ def run_build(cfg: Config, cwd: Path) -> tuple[bool, str]:
     DERIVED_DATA.mkdir(parents=True, exist_ok=True)
     command = [
         "xcodebuild",
-        "-project", "TaskFlow.xcodeproj",
-        "-scheme", "TaskFlow",
+        "-project", "Vela.xcodeproj",
+        "-scheme", "Vela",
         "-destination", "generic/platform=iOS Simulator",
         "-derivedDataPath", str(DERIVED_DATA),
         "build",
@@ -715,7 +715,7 @@ def changed_files(cwd: Path) -> list[str]:
 
 
 def set_marketing_version(cwd: Path) -> str | None:
-    project = cwd / "TaskFlow.xcodeproj/project.pbxproj"
+    project = cwd / "Vela.xcodeproj/project.pbxproj"
     text = project.read_text()
     now = datetime.now()
     version = f"{now.year % 100}.{now.month}.{now.day}"

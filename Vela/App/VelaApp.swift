@@ -7,14 +7,14 @@ extension Logger {
 }
 
 @main
-struct TaskFlowApp: App {
+struct VelaApp: App {
     var sharedModelContainer: ModelContainer = {
         do {
             let cloudConfig = ModelConfiguration(
                 cloudKitDatabase: .private("iCloud.com.samson.wednesday")
             )
             return try ModelContainer(
-                for: Schema(versionedSchema: TaskFlowSchemaV10.self),
+                for: Schema(versionedSchema: VelaSchemaV10.self),
                 configurations: cloudConfig
             )
         } catch {
@@ -22,7 +22,7 @@ struct TaskFlowApp: App {
             do {
                 let localConfig = ModelConfiguration(cloudKitDatabase: .none)
                 return try ModelContainer(
-                    for: Schema(versionedSchema: TaskFlowSchemaV10.self),
+                    for: Schema(versionedSchema: VelaSchemaV10.self),
                     configurations: localConfig
                 )
             } catch {

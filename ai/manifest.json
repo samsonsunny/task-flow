@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "project": "TaskFlow",
-  "customerName": "Wednesday Calendar",
+  "project": "Vela",
+  "customerName": "Vela",
   "entryPoint": "AGENTS.md",
   "index": "ai/manifest.json",
   "commands": {
-    "build": "xcodebuild -project TaskFlow.xcodeproj -scheme TaskFlow -destination 'generic/platform=iOS Simulator' build",
-    "test": "xcodebuild test -project TaskFlow.xcodeproj -scheme TaskFlow -destination 'platform=iOS Simulator,name=iPhone 16'",
+    "build": "xcodebuild -project Vela.xcodeproj -scheme Vela -destination 'generic/platform=iOS Simulator' build",
+    "test": "xcodebuild test -project Vela.xcodeproj -scheme Vela -destination 'platform=iOS Simulator,name=iPhone 16'",
     "devtoDraft": "DEVTO_API_KEY=xxx node scripts/publish-devto.mjs <article.md> --draft",
     "devtoPublish": "DEVTO_API_KEY=xxx node scripts/publish-devto.mjs <article.md> --publish",
     "devtoDryRun": "DEVTO_API_KEY=xxx node scripts/publish-devto.mjs <article.md> --dry-run",
@@ -19,30 +19,25 @@
   },
   "sourceAreas": {
     "live": [
-      "TaskFlow/App",
-      "TaskFlow/Models",
-      "TaskFlow/DesignSystem",
-      "TaskFlow/Views/Components",
-      "TaskFlow/Assets.xcassets",
-      "TaskFlow/Features/Areas",
-      "TaskFlow/Features/Search",
-      "TaskFlow/Features/MainTabView.swift"
+      "Vela/App",
+      "Vela/Models",
+      "Vela/DesignSystem",
+      "Vela/Views/Components",
+      "Vela/Assets.xcassets",
+      "Vela/Features/Areas"
     ]
   },
   "keyFiles": {
-    "appEntry": "TaskFlow/App/TaskFlowApp.swift",
-    "rootView": "TaskFlow/App/ContentView.swift",
-    "rootTabs": "TaskFlow/Features/MainTabView.swift",
-    "domainTasks": "TaskFlow/Features/Areas/DomainTasksView.swift",
-    "search": "TaskFlow/Features/Search/SearchView.swift",
-    "taskActions": "TaskFlow/Views/Components/TaskRowView.swift",
-    "models": "TaskFlow/Models/TaskItem.swift",
-    "designSystem": "TaskFlow/DesignSystem/EditorialStyle.swift"
+    "appEntry": "Vela/App/VelaApp.swift",
+    "rootView": "Vela/App/ContentView.swift",
+    "domainTasks": "Vela/Features/Areas/DomainTasksView.swift",
+    "taskActions": "Vela/Views/Components/TaskRowView.swift",
+    "models": "Vela/Models/TaskItem.swift",
+    "designSystem": "Vela/DesignSystem/EditorialStyle.swift"
   },
-  "schemaVersion": "TaskFlowSchemaV10",
-  "fixedTabs": ["Personal", "Work", "Search"],
-  "fixedTabGroups": ["Tasks"],
-  "fixedDomains": ["Work", "Personal"],
+  "schemaVersion": "VelaSchemaV10",
+  "singlePage": true,
+  "fixedDomains": ["Work"],
   "doNotCommit": [
     "build/",
     "DerivedData/",

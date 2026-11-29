@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>com.taskflow.email-agent</string>
+  <string>com.vela.email-agent</string>
   <key>ProgramArguments</key>
   <array>
     <string>/Users/sam/Projects/TaskFlowApp/scripts/email-agent</string>

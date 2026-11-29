@@ -1,6 +1,6 @@
 //
 //  TaskItem.swift
-//  TaskFlow
+//  Vela
 //
 //  Created by sam on 26-10-2025.
 //
@@ -8,7 +8,7 @@
 import Foundation
 import SwiftData
 
-enum TaskFlowSchemaV10: VersionedSchema {
+enum VelaSchemaV10: VersionedSchema {
     static var versionIdentifier = Schema.Version(10, 0, 0)
 
     static var models: [any PersistentModel.Type] {
@@ -100,21 +100,6 @@ enum TaskFlowSchemaV10: VersionedSchema {
 
         var remindersArray: [TaskItem] { reminders ?? [] }
 
-        /// The area's Inbox bucket — derived, never persisted.
-        ///
-        /// A bucket is the owning area's list named "Inbox". This is a computed property
-        /// rather than a stored pointer because the CloudKit production schema for this
-        /// record is already sealed: adding `defaultForGroup` to it makes every mirroring
-        /// export abort with "Cannot create or modify field in production schema",
-        /// silently stranding local changes off-device.
-        ///
-        /// Work and Personal keep a name-based bucket. A user-created project may rename
-        /// its bucket, in which case the oldest list inherits the role (see
-        /// `ReminderListGroup.inboxBucket`).
-        var isBucket: Bool {
-            guard let group else { return false }
-            return group.inboxBucket?.persistentModelID == persistentModelID
-        }
     }
 
     @Model
@@ -149,31 +134,24 @@ enum TaskFlowSchemaV10: VersionedSchema {
 
         var listsArray: [ReminderList] { lists ?? [] }
 
-        /// Whether this area is one of the two locked areas — derived, never persisted.
-        var isLocked: Bool {
-            name == "Work" || name == "Personal"
-        }
-
-        /// The area's Inbox bucket — derived, never persisted.
+        /// The Work Inbox bucket — derived, never persisted.
+        ///
+        /// This is a computed property rather than a stored pointer because the CloudKit
+        /// production schema for this record is already sealed; adding a pointer field
+        /// aborts mirroring with "Cannot create or modify field in production schema".
         var inboxBucket: ReminderList? {
-            if let named = listsArray.first(where: { $0.name == "Inbox" }) {
-                return named
-            }
-            guard !isLocked else { return nil }
-            return listsArray.min {
-                ($0.createdAt, $0.name) < ($1.createdAt, $1.name)
-            }
+            listsArray.first { $0.name == "Inbox" }
         }
     }
 }
 
-typealias TaskItem = TaskFlowSchemaV10.TaskItem
+typealias TaskItem = VelaSchemaV10.TaskItem
 
-typealias ReminderList = TaskFlowSchemaV10.ReminderList
+typealias ReminderList = VelaSchemaV10.ReminderList
 
-typealias ReminderTag = TaskFlowSchemaV10.ReminderTag
+typealias ReminderTag = VelaSchemaV10.ReminderTag
 
-typealias ReminderListGroup = TaskFlowSchemaV10.ReminderListGroup
+typealias ReminderListGroup = VelaSchemaV10.ReminderListGroup
 
 enum ReminderPriority: String, CaseIterable, Identifiable {
     case none
