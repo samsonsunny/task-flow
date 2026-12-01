@@ -1,51 +1,91 @@
 {
   "schema": 1,
-  "project": "Vela",
-  "customerName": "Vela",
+  "project": "TaskFlow",
+  "customerName": "Wednesday Calendar",
   "entryPoint": "AGENTS.md",
-  "index": "ai/manifest.json",
+  "contextDocs": {
+    "index": "ai/INDEX.md",
+    "architecture": "ai/ARCHITECTURE.md",
+    "repoMap": "ai/REPO-MAP.md",
+    "conventions": "ai/CONVENTIONS.md",
+    "operations": "ai/OPERATIONS.md",
+    "content": "ai/CONTENT.md"
+  },
+  "readPolicy": {
+    "always": ["AGENTS.md"],
+    "beforeNavigation": ["ai/INDEX.md"],
+    "onDemand": "exactly one context doc",
+    "avoidRecursiveScan": true
+  },
   "commands": {
-    "build": "xcodebuild -project Vela.xcodeproj -scheme Vela -destination 'generic/platform=iOS Simulator' build",
-    "test": "xcodebuild test -project Vela.xcodeproj -scheme Vela -destination 'platform=iOS Simulator,name=iPhone 16'",
+    "build": "xcodebuild -project TaskFlow.xcodeproj -scheme TaskFlow -destination 'generic/platform=iOS Simulator' build",
+    "test": "xcodebuild test -project TaskFlow.xcodeproj -scheme TaskFlow -destination 'platform=iOS Simulator,name=iPhone 16'",
     "devtoDraft": "DEVTO_API_KEY=xxx node scripts/publish-devto.mjs <article.md> --draft",
     "devtoPublish": "DEVTO_API_KEY=xxx node scripts/publish-devto.mjs <article.md> --publish",
     "devtoDryRun": "DEVTO_API_KEY=xxx node scripts/publish-devto.mjs <article.md> --dry-run",
     "emailAgentAuth": "./scripts/email-agent --auth",
     "emailAgentCheck": "./scripts/email-agent --check",
     "emailAgentOnce": "./scripts/email-agent --once",
-    "emailAgentDaemon": "./scripts/email-agent",
-    "appStoreSubmitDryRun": "python3 ci_scripts/appstore_submit.py --version <YY.M.DD> --build-number <n> --dry-run",
-    "appStoreSubmitWithNotes": "python3 ci_scripts/appstore_submit.py --version <YY.M.DD> --build-number <n> --release-notes ci_scripts/release_notes_<YY.M.DD>.txt"
+    "emailAgentDaemon": "./scripts/email-agent"
   },
   "sourceAreas": {
     "live": [
-      "Vela/App",
-      "Vela/Models",
-      "Vela/DesignSystem",
-      "Vela/Views/Components",
-      "Vela/Assets.xcassets",
-      "Vela/Features/Areas"
+      "TaskFlow/App",
+      "TaskFlow/Models",
+      "TaskFlow/DesignSystem",
+      "TaskFlow/Utilities",
+      "TaskFlow/Views/Components",
+      "TaskFlow/Previews",
+      "TaskFlow/Features/Today",
+      "TaskFlow/Features/Areas",
+      "TaskFlow/Features/Lists",
+      "TaskFlow/Features/Editor",
+      "TaskFlow/Features/Settings",
+      "TaskFlow/Features/MainTabView.swift"
+    ],
+    "liveHelpersInLegacyFolder": [
+      "TaskFlow/Features/Tasks/Timeline/TimeSegments.swift",
+      "TaskFlow/Features/Tasks/Timeline/TimelineViewModel.swift",
+      "TaskFlow/Features/Tasks/Timeline/TimelineSections.swift"
     ]
   },
   "keyFiles": {
-    "appEntry": "Vela/App/VelaApp.swift",
-    "rootView": "Vela/App/ContentView.swift",
-    "domainTasks": "Vela/Features/Areas/DomainTasksView.swift",
-    "taskActions": "Vela/Views/Components/TaskRowView.swift",
-    "models": "Vela/Models/TaskItem.swift",
-    "designSystem": "Vela/DesignSystem/EditorialStyle.swift"
+    "appEntry": "TaskFlow/App/TaskFlowApp.swift",
+    "rootTabs": "TaskFlow/Features/MainTabView.swift",
+    "models": "TaskFlow/Models/TaskItem.swift",
+    "domainLocking": "TaskFlow/Models/AreaReconciler.swift",
+    "todayViewModel": "TaskFlow/Features/Today/TodayViewModel.swift",
+    "areaViewModel": "TaskFlow/Features/Areas/AreaTasksViewModel.swift",
+    "colors": "TaskFlow/DesignSystem/Colors.swift"
   },
-  "schemaVersion": "VelaSchemaV10",
-  "singlePage": true,
-  "fixedDomains": ["Work"],
+  "fixedTabs": ["Today", "Work", "Personal", "More"],
+  "fixedDomains": ["Work", "Personal"],
   "doNotCommit": [
-    "build/",
-    "DerivedData/",
     ".derivedData/",
-    ".ralph/",
+    "DerivedData/",
+    "build/",
+    ".ralph/runs/",
     ".email-agent/",
     ".env",
-    ".DS_Store",
-    "*.xcuserdata"
-  ]
+    "*.xcuserdata",
+    ".DS_Store"
+  ],
+  "removedAsStale": [
+    "openspec/",
+    "content/",
+    "Docs/",
+    "CHANGELOG.md",
+    ".codex/",
+    ".amazonq/",
+    ".agents/tasks/archive/",
+    ".ralph/",
+    "TaskFlow/Features/Home/",
+    "TaskFlow/Features/Tasks/Timeline/TimelineView.swift",
+    "TaskFlow/Features/Tasks/TodayView.swift",
+    "TaskFlow/Features/Tasks/TomorrowView.swift",
+    "TaskFlow/Features/Tasks/UpcomingView.swift"
+  ],
+  "staleSinceCommit": "0c991b4",
+  "testSourcesPresent": false,
+  "lintConfigPresent": false
 }

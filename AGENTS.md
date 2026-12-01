@@ -1,30 +1,41 @@
-# Vela — Agent Entry Point
+# TaskFlow — Agent Entry Point
 
-`AGENTS.md` is the only agent guidance doc. `ai/manifest.json` indexes the live source areas, key files, and commands. Read only the files you need; do not recursively scan the repo.
+Load `ai/INDEX.md` before navigating, then open **one** doc from the router below. Never recursively scan the repo. `ai/manifest.json` is the machine-readable form of this file.
 
 ## Always binding
 
-- **MVVM:** Views observe and delegate; ViewModels mutate. `@Observable` only (never `ObservableObject`/`@Published`); `@Query` in views; `modelContext` from view; `update()` after `modelContext.save()`.
+- **MVVM:** Views observe and delegate; ViewModels mutate. `@Observable` only (never `ObservableObject`/`@Published`); `@Query` in views; `modelContext` from view; `update()` after `modelContext.save()`. Details: `ai/ARCHITECTURE.md`.
 - **Product invariants (do not deviate):**
-  1. Exactly one domain, Work (`ReminderListGroup`, enforced in `DomainTasksView.ensureWorkDomain()`). No Personal/Home domain, no third domain, no user-created/renamed/deleted domains.
-  2. The app is single-page: `ContentView` hosts `DomainTasksView` directly. No `TabView`, no separate Search screen, no sidebar, and no `NavigationSplitView` root.
-  3. Search is inline via `.searchable` on the Work page; it filters Work tasks by title and notes. Never reintroduce a search tab.
-  4. Lists are optional organization inside Work; a list's domain is fixed to Work. No new model fields for this distinction.
-  5. Overdue and due-today tasks appear in Work; future/undated tasks stay in Work.
-  6. One protected Inbox in Work, identified by name `Inbox`; never add a persisted pointer.
-  7. On launch, all non-Work groups (including legacy Personal) fold into Work, preserving lists and tasks; duplicate `Inbox` lists merge into the Work Inbox and are deleted.
-- Keep docs and code in sync; fix drift instead of preserving stale documentation. Product invariants are binding.
-- **CloudKit:** any new field, relationship, or rename on an existing `@Model` requires a strictly higher `CURRENT_PROJECT_VERSION`. Current schema: `VelaSchemaV10` in `Vela/Models/TaskItem.swift`.
-- **Naming:** "Vela" is the product and internal name. Keep bundle ID `com.samson.wednesday` and CloudKit container `iCloud.com.samson.wednesday` for continuity.
-- Never commit `build/`, `DerivedData/`, `.derivedData/`, `.ralph/`, `.email-agent/`, or `.env`.
+  1. Exactly two domains, Work and Personal (`ReminderListGroup`, locked by `AreaReconciler`). No third domain, no user-created/renamed/deleted domains.
+  2. Root tabs are fixed: Today, Work, Personal, More. Never add project/list/group tabs or `Later`/`Tomorrow`/`Upcoming` surfaces.
+  3. Lists are optional organization inside one domain; a list's domain is fixed at creation. No new model fields for this distinction.
+  4. Today is cross-domain (overdue + due-today); future/undated tasks stay in their domain.
+  5. One protected Inbox per domain, identified by domain + name `Inbox`; never add a persisted pointer.
+  6. Extra groups fold into Work on launch, preserving lists and tasks.
+  7. Copy says "Personal", never "Home" (stored values stay `Work`/`Personal`).
+  8. No sidebar or `NavigationSplitView` root.
+- Docs beat code when they disagree; fix the code, not the invariants.
+- **CloudKit:** any new field, relationship, or rename on an existing `@Model` requires a strictly higher `CURRENT_PROJECT_VERSION`. Details: `ai/CONVENTIONS.md`.
+- **Naming:** "Wednesday Calendar" in customer-facing copy; "TaskFlow" is internal only.
+- Never commit `.derivedData/`, `DerivedData/`, `build/`, `.ralph/runs/`, or `.env`.
 - **Git:** rebase onto latest `origin/main` before making changes; keep pushes fast-forward. Never force-push `main`.
 
-## Current layout
+## Context router
 
-`ai/manifest.json` is the source of truth for live paths. Files and folders not listed there are not part of the current app.
+| Task | Read |
+|---|---|
+| Architecture, navigation, new feature | `ai/ARCHITECTURE.md` |
+| Find a file, symbol, or live vs legacy code | `ai/REPO-MAP.md` |
+| Edit Swift, dates, colors, schema, CloudKit | `ai/CONVENTIONS.md` |
+| Build, test, CI, release, env vars, scripts | `ai/OPERATIONS.md` |
+| Blog, Dev.to, marketing copy | `ai/CONTENT.md` |
+
+## Stale content
+
+`openspec/`, `content/`, `Docs/`, `CHANGELOG.md`, `.codex/`, `.amazonq/`, `.agents/tasks/archive/`, and `.ralph/` were removed as stale. Do not recreate them; `ai/` docs are the source of truth.
 
 ## Quick commands
 
 ```bash
-xcodebuild -project Vela.xcodeproj -scheme Vela -destination 'generic/platform=iOS Simulator' build
+xcodebuild -project TaskFlow.xcodeproj -scheme TaskFlow -destination 'generic/platform=iOS Simulator' build
 ```

@@ -1,23 +1,22 @@
-# Vela
+# TaskFlow
 
 
-Vela is a SwiftUI work task manager for iOS focused on capturing work tasks, finishing what is due today, and planning tomorrow. Data is stored with SwiftData and synced through a private CloudKit database.
+TaskFlow is a SwiftUI task manager for iOS focused on fast task capture and a clean, minimal list experience. Data is stored with SwiftData and synced through a private CloudKit database.
 
 ## Product Overview
 
-The single Work page surfaces overdue and due-today tasks first, then shows tomorrow and later days with no tab bar. Search lives inline on that same page. The UI emphasizes clarity and low friction.
+TaskFlow keeps task capture simple: add a task quickly and see it in a calm, scrollable list. The UI emphasizes clarity and low friction.
 
 ## Key Features
 
-- Single-page app: one Work screen, no tab bar and no separate Search screen
-- Exactly one permanent domain: Work
-- Projects/lists as optional organization inside Work
-- Work task surface with title-only needs-attention, upcoming, list, and completed sections
-- Needs-attention and coming-up sections show what to finish today and what is planned for tomorrow
-- One Work Inbox bucket for tasks created without a project
-- Legacy Personal groups fold into Work on launch; duplicate Inboxes merge into the Work Inbox
-- Inline search on the Work page filters tasks by title and notes
-- Full task capture sheet with title, due date, and list selection
+- Fixed four-tab navigation: `Today`, `Work`, `Personal`, `More`
+- Exactly two permanent domains: Work and Personal
+- Projects/lists as optional organization inside a domain
+- Cross-domain Today view with collapsible Overdue and due-today tasks
+- Domain task surfaces with list and board display modes
+- Per-domain Inbox bucket for tasks created without a project
+- Fast task capture and editing with scheduling, subtasks, and priorities
+- Recently Completed archive under More
 - Local storage via SwiftData with iCloud sync
 
 ## Platforms
@@ -26,32 +25,37 @@ The single Work page surfaces overdue and due-today tasks first, then shows tomo
 
 ## Data & Sync
 
-Vela uses SwiftData with a private CloudKit database for sync across devices signed in to the same Apple ID. The versioned schema is `VelaSchemaV10` in `Vela/Models/TaskItem.swift`. Removing the Personal domain is a data migration only: no schema version bump is required.
+TaskFlow uses SwiftData with a private CloudKit database for sync across devices signed in to the same Apple ID. See `ai/CONVENTIONS.md` for CloudKit schema constraints.
 
 ## Project Structure
 
-- `Vela/App`: App entry point and root views
-- `Vela/Features`: Feature folders (View + ViewModel co-located)
-- `Vela/Models`: SwiftData schema, models, and derived helpers
-- `Vela/Views/Components`: Shared UI components
-- `Vela/DesignSystem`: Shared editorial styling
-- `Vela/Assets.xcassets`: Color sets and app symbols
+- `TaskFlow/App`: App entry point and root views
+- `TaskFlow/Features`: Feature folders (View + ViewModel co-located)
+- `TaskFlow/Models`: SwiftData models and area reconciliation
+- `TaskFlow/Views/Components`: Shared UI components
+- `TaskFlow/DesignSystem`: App styling, typography, and tokens
+- `TaskFlow/Utilities`: Notifications, ordering, date, and badge helpers
 
 ## AI Agent Navigation
 
-`AGENTS.md` is the agent entry point. `ai/manifest.json` is the machine-readable index of live source areas, key files, and commands.
+`AGENTS.md` is the agent entry point. `ai/INDEX.md` routes to focused docs (`ai/ARCHITECTURE.md`, `ai/REPO-MAP.md`, `ai/CONVENTIONS.md`, `ai/OPERATIONS.md`, `ai/CONTENT.md`) so agents load only the context they need. `ai/manifest.json` is the machine-readable index.
 
 ## Color System
 
-Color sets live in `Vela/Assets.xcassets` (for example `primaryAction`, `appBackground`, `surface`, `textPrimary`, `border`). Views use SwiftUI semantic colors and `Color.accentColor`; shared editorial styling lives in `Vela/DesignSystem/EditorialStyle.swift`.
+TaskFlow uses semantic color tokens centralized in `TaskFlow/DesignSystem/Colors.swift` and backed by color assets in `TaskFlow/Assets.xcassets`.
+
+- Never use raw hex values in views.
+- Use only semantic tokens (`primaryAction`, `appBackground`, `surface`, `textPrimary`, `border`, etc.).
+- Avoid opacity-based text coloring; use `textPrimary`, `textSecondary`, and `textDisabled`.
+- See `ai/CONVENTIONS.md` and `TaskFlow/DesignSystem/Colors.swift` for palette and roles.
 
 ## Getting Started
 
-1. Open `Vela.xcodeproj` in Xcode.
+1. Open `TaskFlow.xcodeproj` in Xcode.
 2. Select an iOS target.
-3. Build and run, or use `xcodebuild -project Vela.xcodeproj -scheme Vela -destination 'generic/platform=iOS Simulator' build`.
+3. Build and run, or use `xcodebuild -project TaskFlow.xcodeproj -scheme TaskFlow -destination 'generic/platform=iOS Simulator' build`.
 
-Build, test, release, and publishing commands are listed in `ai/manifest.json`.
+See `ai/OPERATIONS.md` for test, CI, release, and content publishing commands.
 
 
 ## Branching Strategy
@@ -63,7 +67,7 @@ Trunk-based development with a single permanent branch:
 
 ## Versioning
 
-The version is whatever is committed in `MARKETING_VERSION` inside `Vela.xcodeproj/project.pbxproj`.
+The version is whatever is committed in `MARKETING_VERSION` inside `TaskFlow.xcodeproj/project.pbxproj` (currently `26.11.21`).
 
 - Email-agent commits set `MARKETING_VERSION` to today's `YY.M.DD` before committing
 - Manual daily commits should do the same
@@ -74,21 +78,10 @@ The version is whatever is committed in `MARKETING_VERSION` inside `Vela.xcodepr
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| **CI** | Schedule — Tuesday 19:00 | Builds, distributes, and submits the committed version to App Store review; no tag or push |
+| **CI** | Branch changes on `main` | Builds + tests on every push |
+| **Daily Release** | Schedule — daily | Builds and distributes the committed version; no tag or push |
 
-The `CI` workflow is matched by name in the submission hook; its schedule is configured in App Store Connect, not in this repository.
-
-## App Store submission
-
-`ci_scripts/ci_post_xcodebuild.sh` submits the archive after a successful `CI` build. It reads the version and build number from the archive, then calls `ci_scripts/appstore_submit.py`, which uses the App Store Connect API to attach the uploaded build and submit the version for review. An existing review submission is left untouched.
-
-One-time setup in App Store Connect:
-
-1. Set the `CI` workflow's archive deployment preparation to `TestFlight and App Store` and its post-action distribution destination to `App Store Connect`.
-2. Create a team API key with App Manager role; note the key ID, issuer ID, and downloaded `.p8`.
-3. Add secret environment variables to that workflow: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_API_KEY_BASE64` (single-line base64 of the `.p8`).
-
-The API key can submit to the store; keep it out of the repository and rotate it if exposed.
+Daily Release workflow ID: `30be9eca-6c99-4d5e-b3d9-2f6c129b9587`.
 
 ## Release Scripts (`ci_scripts`)
 
