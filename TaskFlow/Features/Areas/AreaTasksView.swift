@@ -60,6 +60,24 @@ struct AreaTasksView: View {
         areaDisplayName(areaName)
     }
 
+    private var isWorkArea: Bool {
+        areaName == AreaNames.work
+    }
+
+    private var emptyStateSymbol: String {
+        isWorkArea ? "briefcase" : "person.crop.circle"
+    }
+
+    private var emptyStateTitle: String {
+        "No \(displayName.lowercased()) tasks yet"
+    }
+
+    private var emptyStateMessage: String {
+        isWorkArea
+            ? "Tasks you file under Work will show up here."
+            : "Tasks you file under Personal will show up here."
+    }
+
     private var displayMode: AreaDisplayMode {
         AreaDisplayMode(rawValue: displayModeRaw) ?? .list
     }
@@ -113,16 +131,10 @@ struct AreaTasksView: View {
 
                     Toggle("Show Completed", isOn: $showCompleted)
                 } label: {
-                    if showCompleted {
-                        Image(systemName: "line.3.horizontal.decrease.circle.fill")
-                            .font(.system(size: 28))
-                            .foregroundStyle(AppTheme.colors.tint)
-                            .frame(width: 32, height: 32)
-                    } else {
-                        Image(systemName: "line.3.horizontal.decrease")
-                            .foregroundStyle(AppTheme.colors.textPrimary)
-                            .frame(width: 32, height: 32)
-                    }
+                    Image(systemName: showCompleted ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(showCompleted ? AppTheme.colors.tint : AppTheme.colors.textPrimary)
+                        .frame(width: 32, height: 32)
                 }
                 .accessibilityLabel("Filter")
             }
@@ -192,50 +204,50 @@ struct AreaTasksView: View {
     private var listContent: some View {
         Group {
             if viewModel?.tasks.isEmpty ?? true {
-                ContentUnavailableView(
-                    "No \(displayName.lowercased()) tasks",
-                    systemImage: areaName == AreaNames.work ? "briefcase" : "house",
-                    description: Text("Tasks in your \(areaName) lists will appear here.")
-                )
+                emptyState
             } else {
                 let tasks = viewModel?.tasks ?? []
                 ScrollViewReader { proxy in
                     ScrollView {
-                        LazyVStack(spacing: 0) {
-                            ForEach(Array(tasks.enumerated()), id: \.element.id) { index, task in
-                                TaskRowView(
-                                    task: task,
-                                    isCompletedVisualState: task.isCompleted ?? false,
-                                    onToggleCompletion: {
-                                        Haptics.impact(.light)
-                                        viewModel?.toggleCompletion(for: task)
-                                    },
-                                    onDueDateAction: { action in
-                                        if action == .custom {
-                                            scheduleConfigTask = task
-                                        } else {
-                                            viewModel?.rescheduleTask(task, to: action)
-                                        }
-                                    },
-                                    onDelete: { viewModel?.delete(task) },
-                                    onTap: { editingTask = task },
-                                    showsDueDate: true,
-                                    showsListName: true,
-                                    showsRowBackground: false
-                                )
+                        LazyVStack(alignment: .leading, spacing: 12) {
+                            listSummary(for: tasks)
 
-                                if index < tasks.count - 1 {
-                                    Divider()
-                                        .padding(.leading, 54)
+                            LazyVStack(spacing: 0) {
+                                ForEach(Array(tasks.enumerated()), id: \.element.id) { index, task in
+                                    TaskRowView(
+                                        task: task,
+                                        isCompletedVisualState: task.isCompleted ?? false,
+                                        onToggleCompletion: {
+                                            Haptics.impact(.light)
+                                            viewModel?.toggleCompletion(for: task)
+                                        },
+                                        onDueDateAction: { action in
+                                            if action == .custom {
+                                                scheduleConfigTask = task
+                                            } else {
+                                                viewModel?.rescheduleTask(task, to: action)
+                                            }
+                                        },
+                                        onDelete: { viewModel?.delete(task) },
+                                        onTap: { editingTask = task },
+                                        showsDueDate: true,
+                                        showsListName: true,
+                                        showsRowBackground: false
+                                    )
+
+                                    if index < tasks.count - 1 {
+                                        Divider()
+                                            .padding(.leading, 54)
+                                    }
                                 }
                             }
+                            .clipShape(RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous))
+                            .background(
+                                RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
+                                    .fill(Color(.secondarySystemGroupedBackground))
+                            )
                         }
                         .id("areaListTop")
-                        .clipShape(RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous))
-                        .background(
-                            RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
-                                .fill(Color(.secondarySystemGroupedBackground))
-                        )
                         .padding(.horizontal, 20)
                         .padding(.top, 2)
                         .padding(.bottom, 100)
@@ -251,6 +263,70 @@ struct AreaTasksView: View {
             }
         }
         .background(AppTheme.colors.pageBackground.ignoresSafeArea())
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 18) {
+            ZStack {
+                Circle()
+                    .fill(AppTheme.colors.tint.opacity(0.10))
+                    .frame(width: 84, height: 84)
+                Image(systemName: emptyStateSymbol)
+                    .font(.system(size: 34, weight: .regular))
+                    .foregroundStyle(AppTheme.colors.tint)
+            }
+
+            VStack(spacing: 6) {
+                Text(emptyStateTitle)
+                    .font(AppTheme.fonts.title)
+                    .foregroundStyle(AppTheme.colors.textPrimary)
+                Text(emptyStateMessage)
+                    .font(AppTheme.fonts.subheadline)
+                    .foregroundStyle(AppTheme.colors.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            Button {
+                Haptics.impact(.light)
+                newTaskConfig = NewTaskSheetConfig(
+                    initialDate: nil,
+                    initialListID: defaultListID
+                )
+            } label: {
+                Label("New Task", systemImage: "plus")
+                    .font(AppTheme.fonts.subheadlineSemibold)
+                    .foregroundStyle(AppTheme.colors.textOnTint)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 11)
+                    .background(AppTheme.colors.tint, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("New \(displayName) task")
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 32)
+        .padding(.bottom, 60)
+    }
+
+    private func listSummary(for tasks: [TaskItem]) -> some View {
+        let listCount = viewModel?.boardLists.count ?? 0
+        return HStack(spacing: 6) {
+            Text(tasks.count == 1 ? "1 task" : "\(tasks.count) tasks")
+                .font(AppTheme.fonts.captionSemibold)
+                .foregroundStyle(AppTheme.colors.textSecondary)
+
+            if listCount > 0 {
+                Text("·")
+                    .foregroundStyle(AppTheme.colors.textTertiary)
+                Text(listCount == 1 ? "1 list" : "\(listCount) lists")
+                    .font(AppTheme.fonts.caption)
+                    .foregroundStyle(AppTheme.colors.textTertiary)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
     }
 
     private func bootstrap() {
