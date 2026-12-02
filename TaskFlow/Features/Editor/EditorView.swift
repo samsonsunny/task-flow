@@ -24,7 +24,6 @@ struct ReminderEditorView: View {
     @State private var newSubtaskTitle = ""
     @State private var editingSubtask: TaskItem?
     @State private var subtaskScheduleConfig: SubtaskScheduleConfig?
-    @State private var isListPickerPresented = false
     @FocusState private var isTitleFocused: Bool
 
     init(task: TaskItem? = nil, initialDate: Date? = nil, initialListID: ReminderList.ID? = nil, initialTitle: String = "", embedInNavigationStack: Bool = true) {
@@ -48,7 +47,6 @@ struct ReminderEditorView: View {
     private var editorContent: some View {
         Form {
             contentSection
-            listSection
             scheduleSection
             if let parent = task, parent.parentTask == nil {
                 subtaskSection(for: parent)
@@ -119,29 +117,6 @@ struct ReminderEditorView: View {
                     viewModel?.scheduleSubtask(config.subtask, dueDate: dueDate, hasTime: hasTime)
                 }
             )
-        }
-        .sheet(isPresented: $isListPickerPresented) {
-            NavigationStack {
-                ListPickerView(
-                    allLists: reminderLists,
-                    selectedListID: viewModel?.draft.listID,
-                    onSelect: { selectedID in
-                        if let selected = reminderLists.first(where: { $0.persistentModelID == selectedID }) {
-                            viewModel?.draft.listName = selected.name
-                            viewModel?.draft.listID = selected.persistentModelID
-                        }
-                        isListPickerPresented = false
-                    }
-                )
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("Done") {
-                            isListPickerPresented = false
-                        }
-                    }
-                }
-            }
-            .presentationDetents(reminderLists.count <= 8 ? [.medium, .large] : [.large])
         }
         .alert("Discard Changes?", isPresented: .constant(false)) {
             Button("Keep Editing", role: .cancel) {}
@@ -214,46 +189,6 @@ struct ReminderEditorView: View {
                 }
             }
         }
-    }
-
-    private var listSection: some View {
-        Section("List") {
-            HStack {
-                let draftList = resolvedDraftList
-                Image(systemName: draftList?.isBucket == true ? "tray" : "list.bullet")
-                    .font(.system(size: 16))
-                    .foregroundStyle(AppTheme.colors.textSecondary)
-                    .frame(width: 24)
-
-                Text(listSectionTitle)
-                    .font(.system(size: 17))
-                    .foregroundStyle(AppTheme.colors.textPrimary)
-
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.colors.textSecondary)
-            }
-            .contentShape(Rectangle())
-            .onTapGesture {
-                isListPickerPresented = true
-            }
-            .accessibilityIdentifier("reminder-editor-list-row")
-        }
-    }
-
-    private var listSectionTitle: String {
-        guard let draft = viewModel?.draft else { return "No List" }
-        if let list = resolvedDraftList, let group = list.group, list.isBucket {
-            return "\(group.name) · \(list.name)"
-        }
-        return draft.listName.isEmpty ? "No List" : draft.listName
-    }
-
-    private var resolvedDraftList: ReminderList? {
-        guard let listID = viewModel?.draft.listID else { return nil }
-        return reminderLists.first { $0.persistentModelID == listID }
     }
 
     private var scheduleSection: some View {
@@ -422,8 +357,6 @@ struct ReminderEditorView: View {
                             viewModel?.rescheduleSubtask(subtask, to: action)
                         }
                     },
-                    onMoveToList: { viewModel?.moveSubtask(subtask, to: $0) },
-                    listSections: listSections,
                     onDelete: { viewModel?.deleteSubtask(subtask) },
                     onMoveUp: viewModel?.canMoveSubtaskUp(subtask) == true ? { viewModel?.moveSubtaskUp(subtask) } : nil,
                     onMoveDown: viewModel?.canMoveSubtaskDown(subtask) == true ? { viewModel?.moveSubtaskDown(subtask) } : nil,
@@ -453,10 +386,6 @@ struct ReminderEditorView: View {
                 }
             }
         }
-    }
-
-    private var listSections: [ListSection] {
-        buildListSections(from: reminderLists)
     }
 
     private func addSubtask(to parent: TaskItem) {

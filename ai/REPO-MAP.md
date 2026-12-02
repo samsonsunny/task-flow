@@ -1,6 +1,6 @@
 # Repository Map
 
-60 Swift files / ~10.2k lines. Line counts are approximate and change over time; use them to decide whether to open a file or grep within it.
+53 Swift files / ~8.5k lines. Line counts are approximate and change over time; use them to decide whether to open a file or grep within it.
 
 ## Root
 
@@ -33,9 +33,8 @@ Never load: `.derivedData/`, `DerivedData/`, `build/`, `.env`, `.email-agent/`, 
 | `App/` | 3 / 270 | `TaskFlowApp.swift`, `ContentView.swift`, `AppState.swift` |
 | `Features/` root | 1 / 157 | `MainTabView.swift` — four fixed tabs |
 | `Features/Today/` | 10 / 1,648 | `TodayTaskListView.swift`, `TodayViewModel.swift` |
-| `Features/Areas/` | 3 / 722 | `AreaTasksView.swift`, `AreaTasksViewModel.swift`, `AreaBoardView.swift` |
-| `Features/Lists/` | 5 / 1,368 | `ListView.swift`, `ListViewModel.swift`, `DetailView.swift`, `DetailViewModel.swift` |
-| `Features/Editor/` | 6 / 1,221 | `EditorView.swift`, `EditorViewModel.swift`, `Draft.swift` |
+| `Features/Areas/` | 2 / 449 | `AreaTasksView.swift`, `AreaTasksViewModel.swift` |
+| `Features/Editor/` | 5 / 1,040 | `EditorView.swift`, `EditorViewModel.swift`, `Draft.swift` |
 | `Features/Settings/` | 1 / 154 | `MoreView.swift` |
 | `Views/Components/` | 8 / 789 | `TaskRowView.swift`, `BulkActionsToolbar.swift` |
 | `Models/` | 4 / 1,631 | `TaskItem.swift`, `AreaReconciler.swift` |
@@ -83,25 +82,18 @@ Deleted as dead code: `Features/Home/`, `TimelineView.swift`, and the `Today`/`T
 | `Today/TodayTaskList.swift` | 45 | `TodayTaskList` |
 | `Today/TodayDateWindow.swift` | 32 | `TodayDateWindow` — date bounds |
 
-### Features/Areas, Lists, Editor, Settings
+### Features/Areas, Editor, Settings
 
 | File | Lines | Declares / role |
 |---|---:|---|
-| `Areas/AreaBoardView.swift` | 273 | `AreaBoardView`, `BoardColumnView`, `BoardTaskCard` |
-| `Areas/AreaTasksView.swift` | 262 | `AreaTasksView`, `AreaDisplayMode` |
-| `Areas/AreaTasksViewModel.swift` | 187 | `AreaTasksViewModel` |
-| `Lists/DetailViewModel.swift` | 486 | `ListDetailViewModel` |
-| `Lists/DetailView.swift` | 409 | `ListDetailView`, schedule configs |
-| `Lists/ListView.swift` | 263 | `ListsView` |
-| `Lists/ListViewModel.swift` | 161 | `ListsTabViewModel` |
-| `Lists/ListCreationSheet.swift` | 49 | `ListCreationSheet` |
-| `Editor/EditorView.swift` | 477 | `ReminderEditorView`, `SubtaskScheduleConfig` |
+| `Areas/AreaTasksView.swift` | 250 | `AreaTasksView` |
+| `Areas/AreaTasksViewModel.swift` | 199 | `AreaTasksViewModel` |
+| `Editor/EditorView.swift` | 406 | `ReminderEditorView`, `SubtaskScheduleConfig` |
 | `Editor/EditorViewModel.swift` | 252 | `ReminderEditorViewModel` |
 | `Editor/Draft.swift` | 192 | `ReminderDraft`, `ReminderDraftMapper` |
 | `Editor/DatePickerSheet.swift` | 135 | `TaskScheduleDatePickerSheet` |
-| `Editor/ListPickerView.swift` | 110 | `ListPickerView` |
 | `Editor/DatePickerViewModel.swift` | 55 | `TaskScheduleDatePickerViewModel`, `ExpandedPicker` |
-| `Settings/MoreView.swift` | 154 | `MoreView` — completed archive, settings |
+| `Settings/MoreView.swift` | 154 | `MoreView` — settings |
 
 ### Shared UI + utilities
 

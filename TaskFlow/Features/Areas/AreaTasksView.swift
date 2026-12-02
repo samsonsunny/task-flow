@@ -1,35 +1,10 @@
 import SwiftUI
 import SwiftData
 
-enum AreaDisplayMode: String, CaseIterable, Identifiable {
-    case list
-    case board
-
-    static let storageKeyPrefix = "area_display_mode_"
-    static let showCompletedStorageKeyPrefix = "area_show_completed_"
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .list: return "List"
-        case .board: return "Board"
-        }
-    }
-
-    var icon: String {
-        switch self {
-        case .list: return "list.bullet"
-        case .board: return "rectangle.split.3x1"
-        }
-    }
-}
-
 /// One domain's tasks: the Work and Personal tabs.
 ///
-/// The list is flat and creation-ordered, so it answers "everything I filed here" rather than
-/// "what is due". Board mode shows the same tasks as columns, one per list, so a drag between
-/// columns changes the task's list.
+/// Each domain is a single flat list that answers "everything I filed here" rather than
+/// "what is due". Lists are an internal storage detail and are not exposed.
 struct AreaTasksView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppState.self) private var appState
@@ -39,22 +14,6 @@ struct AreaTasksView: View {
     @Query(sort: \TaskItem.createdAt, order: .reverse) private var allTasks: [TaskItem]
 
     let areaName: String
-
-    @AppStorage private var displayModeRaw: String
-    @AppStorage private var showCompleted: Bool
-
-    init(areaName: String, storageKey: String? = nil) {
-        self.areaName = areaName
-        let key = storageKey ?? areaName
-        _displayModeRaw = AppStorage(
-            wrappedValue: AreaDisplayMode.list.rawValue,
-            AreaDisplayMode.storageKeyPrefix + key
-        )
-        _showCompleted = AppStorage(
-            wrappedValue: false,
-            AreaDisplayMode.showCompletedStorageKeyPrefix + key
-        )
-    }
 
     private var displayName: String {
         areaDisplayName(areaName)
@@ -78,25 +37,14 @@ struct AreaTasksView: View {
             : "Tasks you file under Personal will show up here."
     }
 
-    private var displayMode: AreaDisplayMode {
-        AreaDisplayMode(rawValue: displayModeRaw) ?? .list
-    }
-
     @State private var viewModel: AreaTasksViewModel?
     @State private var editingTask: TaskItem?
     @State private var newTaskConfig: NewTaskSheetConfig?
     @State private var scheduleConfigTask: TaskItem?
 
-    private var displayModeBinding: Binding<AreaDisplayMode> {
-        Binding(
-            get: { displayMode },
-            set: { displayModeRaw = $0.rawValue }
-        )
-    }
-
     var body: some View {
         NavigationStack {
-            content
+            listContent
                 .overlay(alignment: .bottomTrailing) {
                     FloatingAddButton {
                         newTaskConfig = NewTaskSheetConfig(
@@ -117,28 +65,6 @@ struct AreaTasksView: View {
                 .animation(.easeInOut(duration: 0.22), value: viewModel?.pendingUndo?.id)
                 .navigationTitle(displayName)
                 .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Picker("Display Mode", selection: displayModeBinding) {
-                        ForEach(AreaDisplayMode.allCases) { mode in
-                            Label(mode.title, systemImage: mode.icon)
-                                .tag(mode)
-                        }
-                    }
-
-                    Divider()
-
-                    Toggle("Show Completed", isOn: $showCompleted)
-                } label: {
-                    Image(systemName: showCompleted ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(showCompleted ? AppTheme.colors.tint : AppTheme.colors.textPrimary)
-                        .frame(width: 32, height: 32)
-                }
-                .accessibilityLabel("Filter")
-            }
-        }
                 // Pushed rather than presented: the editor's toolbar buttons need a real stack.
                 .navigationDestination(item: $editingTask) { task in
                     ReminderEditorView(task: task, embedInNavigationStack: false)
@@ -149,9 +75,6 @@ struct AreaTasksView: View {
         .onChange(of: groups) { _, _ in refresh() }
         .onChange(of: lists) { _, _ in refresh() }
         .onChange(of: allTasks) { _, _ in refresh() }
-        .onChange(of: showCompleted) { _, value in
-            viewModel?.setShowCompleted(value)
-        }
         .onChange(of: editingTask) { _, task in
             if task == nil { refresh() }
         }
@@ -173,31 +96,9 @@ struct AreaTasksView: View {
         }
     }
 
-    /// New tasks land in this area's Inbox bucket.
+    /// New tasks land in this area's single internal list.
     private var defaultListID: ReminderList.ID? {
-        guard let area = viewModel?.area else { return nil }
-        return (
-            area.inboxBucket
-            ?? lists.first { $0.group?.persistentModelID == area.persistentModelID }
-        )?.persistentModelID
-    }
-
-    @ViewBuilder
-    private var content: some View {
-        if displayMode == .board, let viewModel {
-            AreaBoardView(
-                viewModel: viewModel,
-                onEditTask: { editingTask = $0 },
-                onNewTask: { list in
-                    newTaskConfig = NewTaskSheetConfig(
-                        initialDate: nil,
-                        initialListID: list.persistentModelID
-                    )
-                }
-            )
-        } else {
-            listContent
-        }
+        viewModel?.area?.inboxBucket?.persistentModelID
     }
 
     @ViewBuilder
@@ -231,7 +132,7 @@ struct AreaTasksView: View {
                                         onDelete: { viewModel?.delete(task) },
                                         onTap: { editingTask = task },
                                         showsDueDate: true,
-                                        showsListName: true,
+                                        showsListName: false,
                                         showsRowBackground: false
                                     )
 
@@ -309,19 +210,10 @@ struct AreaTasksView: View {
     }
 
     private func listSummary(for tasks: [TaskItem]) -> some View {
-        let listCount = viewModel?.boardLists.count ?? 0
-        return HStack(spacing: 6) {
+        HStack(spacing: 6) {
             Text(tasks.count == 1 ? "1 task" : "\(tasks.count) tasks")
                 .font(AppTheme.fonts.captionSemibold)
                 .foregroundStyle(AppTheme.colors.textSecondary)
-
-            if listCount > 0 {
-                Text("·")
-                    .foregroundStyle(AppTheme.colors.textTertiary)
-                Text(listCount == 1 ? "1 list" : "\(listCount) lists")
-                    .font(AppTheme.fonts.caption)
-                    .foregroundStyle(AppTheme.colors.textTertiary)
-            }
 
             Spacer(minLength: 0)
         }
@@ -332,7 +224,6 @@ struct AreaTasksView: View {
     private func bootstrap() {
         if viewModel?.areaName != areaName {
             viewModel = AreaTasksViewModel(modelContext: modelContext, areaName: areaName)
-            viewModel?.setShowCompleted(showCompleted)
         }
         refresh()
     }

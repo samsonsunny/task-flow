@@ -38,7 +38,6 @@
       "TaskFlow/Previews",
       "TaskFlow/Features/Today",
       "TaskFlow/Features/Areas",
-      "TaskFlow/Features/Lists",
       "TaskFlow/Features/Editor",
       "TaskFlow/Features/Settings",
       "TaskFlow/Features/MainTabView.swift"
