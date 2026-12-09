@@ -12,7 +12,7 @@ struct MoreView: View {
     private let notif = NotificationService.shared
     private let appStoreURL = URL(string: "https://apps.apple.com/us/app/wednesday/id1455779789")!
     private let reviewURL = URL(string: "https://apps.apple.com/us/app/wednesday/id1455779789?action=write-review")!
-    private let feedbackURL = URL(string: "mailto:samsonsunny@outlook.com?subject=Wednesday%20Calendar%20Feedback")!
+    private let feedbackURL = URL(string: "mailto:samsonsunny@outlook.com?subject=Ahead%20Feedback")!
 
     var body: some View {
         NavigationStack {
@@ -85,11 +85,11 @@ struct MoreView: View {
                     }
 
                     Link(destination: reviewURL) {
-                        Label("Rate Wednesday Calendar", systemImage: "star")
+                        Label("Rate Ahead", systemImage: "star")
                     }
 
                     ShareLink(item: appStoreURL) {
-                        Label("Share Wednesday Calendar", systemImage: "square.and.arrow.up")
+                        Label("Share Ahead", systemImage: "square.and.arrow.up")
                     }
                 } header: {
                     Text("About")

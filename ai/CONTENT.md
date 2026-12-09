@@ -4,7 +4,7 @@ Load this only for blog, Dev.to, marketing copy, or article work. The `content/`
 
 ## Naming (always)
 
-**TaskFlow is internal only.** Customer-facing copy calls the app **Wednesday Calendar** (developer: Samson Sunny). Searching the App Store for "TaskFlow" finds an unrelated app.
+**TaskFlow is internal only.** Customer-facing copy calls the app **Ahead** (App Store title "Ahead: Work & Life Planner"; developer: Samson Sunny). Searching the App Store for "TaskFlow" finds an unrelated app.
 
 - Download CTA: `https://apps.apple.com/us/app/wednesday/id1455779789`
 - Code, folders (`TaskFlow/`), internal docs keep "TaskFlow".

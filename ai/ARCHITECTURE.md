@@ -19,15 +19,15 @@ Co-location: `Features/` holds screens (View + ViewModel); `Views/Components/` h
 If code disagrees with these, the docs are the target — fix the code.
 
 1. Exactly two domains: Work and Personal, represented by `ReminderListGroup` (legacy type name), seeded and locked by `AreaReconciler`. No third domain; users cannot create/rename/delete domains.
-2. Root tabs are fixed: Today, Work, Personal, More. No tabs for projects, lists, user groups, or legacy `Later`/`Tomorrow`/`Upcoming`. Same tabs on every device/size class.
+2. Root tabs are fixed: Work, Home, Search. No tabs for projects, lists, user groups, or legacy `Later`/`Tomorrow`/`Upcoming`. Same tabs on every device/size class. Settings live behind the Search tab's gear; there is no More root tab.
 3. Projects/lists are optional organization inside a domain. Every `ReminderList` belongs to exactly one domain; its domain is fixed at creation. Projects never become tabs.
-4. Today is cross-domain: overdue + due-today from both domains. Future/undated tasks stay in their domain.
+4. Each domain tab shows its own Today section (overdue + due-today) for that domain. Future/undated tasks stay in their domain. There is no cross-domain Today tab.
 5. Each domain owns one protected Inbox bucket. New tasks without a project land there. Identity is domain membership + canonical name `Inbox`; never add a persisted pointer (CloudKit schema is sealed).
 6. No new model fields for the domain/project distinction. Extra groups fold into Work on launch, preserving lists and tasks.
-7. Customer-facing copy says "Personal", never "Home" (retired display alias). Stored values remain `Work`/`Personal`.
-8. No sidebar or `NavigationSplitView` root. Root navigation is the four-tab `TabView`.
+7. Stored domains remain `Work`/`Personal`. Customer-facing copy renders the second domain as "Home" through `areaDisplayName`; no other display aliases.
+8. No sidebar or `NavigationSplitView` root. Root navigation is the three-tab `TabView` (Work, Home, Search).
 
-Source of truth: `Features/MainTabView.swift`, `Models/AreaReconciler.swift`, `Features/Today/TodayViewModel.swift`, `Features/Areas/AreaTasksViewModel.swift`.
+Source of truth: `Features/MainTabView.swift`, `Features/Search/SearchViewModel.swift`, `Models/AreaReconciler.swift`, `Features/Areas/AreaTasksViewModel.swift`.
 
 ## Stale patterns to reject
 

@@ -7,16 +7,16 @@ Load `ai/INDEX.md` before navigating, then open **one** doc from the router belo
 - **MVVM:** Views observe and delegate; ViewModels mutate. `@Observable` only (never `ObservableObject`/`@Published`); `@Query` in views; `modelContext` from view; `update()` after `modelContext.save()`. Details: `ai/ARCHITECTURE.md`.
 - **Product invariants (do not deviate):**
   1. Exactly two domains, Work and Personal (`ReminderListGroup`, locked by `AreaReconciler`). No third domain, no user-created/renamed/deleted domains.
-  2. Root tabs are fixed: Today, Work, Personal, More. Never add project/list/group tabs or `Later`/`Tomorrow`/`Upcoming` surfaces.
+  2. Root tabs are fixed: Work, Home, Search. Never add project/list/group tabs or `Later`/`Tomorrow`/`Upcoming` surfaces. Settings live behind the Search tab's gear; there is no More root tab.
   3. Lists are optional organization inside one domain; a list's domain is fixed at creation. No new model fields for this distinction.
-  4. Today is cross-domain (overdue + due-today); future/undated tasks stay in their domain.
+  4. Each domain tab shows its own Today section (overdue + due-today); future/undated tasks stay in their domain. There is no cross-domain Today tab.
   5. One protected Inbox per domain, identified by domain + name `Inbox`; never add a persisted pointer.
   6. Extra groups fold into Work on launch, preserving lists and tasks.
-  7. Copy says "Personal", never "Home" (stored values stay `Work`/`Personal`).
-  8. No sidebar or `NavigationSplitView` root.
+  7. Stored domains stay `Work`/`Personal`; customer-facing copy shows the second domain as "Home" via `areaDisplayName`.
+  8. No sidebar or `NavigationSplitView` root. Root navigation is the three-tab `TabView` (Work, Home, Search).
 - Docs beat code when they disagree; fix the code, not the invariants.
 - **CloudKit:** any new field, relationship, or rename on an existing `@Model` requires a strictly higher `CURRENT_PROJECT_VERSION`. Details: `ai/CONVENTIONS.md`.
-- **Naming:** "Wednesday Calendar" in customer-facing copy; "TaskFlow" is internal only.
+- **Naming:** "Ahead" in customer-facing copy (App Store title: "Ahead: Work & Life Planner"); "TaskFlow" is internal only.
 - Never commit `.derivedData/`, `DerivedData/`, `build/`, `.ralph/runs/`, or `.env`.
 - **Git:** rebase onto latest `origin/main` before making changes; keep pushes fast-forward. Never force-push `main`.
 

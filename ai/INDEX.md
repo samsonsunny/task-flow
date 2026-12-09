@@ -27,7 +27,7 @@ Load in tiers. Stop as soon as you have enough to act.
 - `openspec/`, `content/`, `Docs/`, `CHANGELOG.md`, `.codex/`, `.amazonq/`, `.agents/tasks/archive/`, and `.ralph/` were removed as stale. Do not recreate or reference them.
 - `Features/Tasks/Timeline/` has no surviving UI but its three helper files are used by live code. Do not delete them; do not add screens there.
 - Do not commit `.derivedData/`, `DerivedData/`, `build/`, `.ralph/runs/`, or `.env`.
-- Customer-facing name is **Wednesday Calendar**; `TaskFlow` is internal only.
+- Customer-facing name is **Ahead** (App Store title "Ahead: Work & Life Planner"); `TaskFlow` is internal only.
 
 ## Keeping this index current
 

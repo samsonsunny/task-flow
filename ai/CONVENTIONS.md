@@ -34,4 +34,4 @@ Xcode targets `TaskFlowTests` and `TaskFlowUITests` exist in the project but con
 
 ## Naming
 
-`TaskFlow` is internal (code, folders, internal docs). Customer-facing copy is **Wednesday Calendar**; download CTA: `https://apps.apple.com/us/app/wednesday/id1455779789`.
+`TaskFlow` is internal (code, folders, internal docs). Customer-facing copy is **Ahead** (App Store title "Ahead: Work & Life Planner"); download CTA: `https://apps.apple.com/us/app/wednesday/id1455779789`.

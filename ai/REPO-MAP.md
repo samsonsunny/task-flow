@@ -1,6 +1,6 @@
 # Repository Map
 
-53 Swift files / ~8.5k lines. Line counts are approximate and change over time; use them to decide whether to open a file or grep within it.
+55 Swift files / ~8.7k lines. Line counts are approximate and change over time; use them to decide whether to open a file or grep within it.
 
 ## Root
 
@@ -31,8 +31,9 @@ Never load: `.derivedData/`, `DerivedData/`, `build/`, `.env`, `.email-agent/`, 
 | Directory | Files / lines | Entry point |
 |---|---|---|
 | `App/` | 3 / 270 | `TaskFlowApp.swift`, `ContentView.swift`, `AppState.swift` |
-| `Features/` root | 1 / 157 | `MainTabView.swift` — four fixed tabs |
-| `Features/Today/` | 10 / 1,648 | `TodayTaskListView.swift`, `TodayViewModel.swift` |
+| `Features/` root | 1 / 59 | `MainTabView.swift` — SwiftUI `TabView`: Work + Home tabs, Search tab (`role: .search`) |
+| `Features/Search/` | 2 / 399 | `SearchView.swift`, `SearchViewModel.swift` |
+| `Features/Today/` | 10 / 1,648 | `TodayTaskListView.swift`, `TodayViewModel.swift` — no longer a root tab; retained source |
 | `Features/Areas/` | 2 / 449 | `AreaTasksView.swift`, `AreaTasksViewModel.swift` |
 | `Features/Editor/` | 5 / 1,040 | `EditorView.swift`, `EditorViewModel.swift`, `Draft.swift` |
 | `Features/Settings/` | 1 / 154 | `MoreView.swift` |
@@ -67,7 +68,7 @@ Deleted as dead code: `Features/Home/`, `TimelineView.swift`, and the `Today`/`T
 | `Models/ListSection.swift` | 35 | `ListSection` |
 | `Previews/TaskPreviewData.swift` | 304 | `TaskPreviewData` — preview container/seeds |
 
-### Features/Today (cross-domain)
+### Features/Today (retained source; no longer a root tab)
 
 | File | Lines | Declares / role |
 |---|---:|---|
@@ -75,12 +76,19 @@ Deleted as dead code: `Features/Home/`, `TimelineView.swift`, and the `Today`/`T
 | `Today/MonthCalendarView.swift` | 306 | `MonthCalendarView` — multi-year strip |
 | `Today/TodayViewModel.swift` | 256 | `TodayViewModel`, `TodayAreaFilter`, `TodaySection` |
 | `Today/ScheduledTaskListView.swift` | 212 | `ScheduledTaskListView`, `ScheduledDaySection` |
-| `Today/TodayTaskListView.swift` | 192 | `TodayTaskListView` — tab surface |
+| `Today/TodayTaskListView.swift` | 192 | `TodayTaskListView` — retained source; no longer a root tab |
 | `Today/ScheduledTasksView.swift` | 177 | `ScheduledTasksView` |
 | `Today/TodayNavigationStackView.swift` | 59 | `TodayNavigationStackView`, `TodayRoute` |
 | `Today/TaskListContentHeader.swift` | 45 | `TaskListContentHeader` |
 | `Today/TodayTaskList.swift` | 45 | `TodayTaskList` |
 | `Today/TodayDateWindow.swift` | 32 | `TodayDateWindow` — date bounds |
+
+### Features/Search
+
+| File | Lines | Declares / role |
+|---|---:|---|
+| `Search/SearchView.swift` | 192 | `SearchView` — cross-domain search content |
+| `Search/SearchViewModel.swift` | 207 | `SearchViewModel` — filters/group tasks by domain |
 
 ### Features/Areas, Editor, Settings
 
@@ -93,7 +101,7 @@ Deleted as dead code: `Features/Home/`, `TimelineView.swift`, and the `Today`/`T
 | `Editor/Draft.swift` | 192 | `ReminderDraft`, `ReminderDraftMapper` |
 | `Editor/DatePickerSheet.swift` | 135 | `TaskScheduleDatePickerSheet` |
 | `Editor/DatePickerViewModel.swift` | 55 | `TaskScheduleDatePickerViewModel`, `ExpandedPicker` |
-| `Settings/MoreView.swift` | 154 | `MoreView` — settings |
+| `Settings/MoreView.swift` | 154 | `MoreView` — settings (presented from the Search tab's gear) |
 
 ### Shared UI + utilities
 

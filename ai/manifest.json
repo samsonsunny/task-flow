@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "project": "TaskFlow",
-  "customerName": "Wednesday Calendar",
+  "customerName": "Ahead: Work & Life Planner",
   "entryPoint": "AGENTS.md",
   "contextDocs": {
     "index": "ai/INDEX.md",
@@ -37,6 +37,7 @@
       "TaskFlow/Views/Components",
       "TaskFlow/Previews",
       "TaskFlow/Features/Today",
+      "TaskFlow/Features/Search",
       "TaskFlow/Features/Areas",
       "TaskFlow/Features/Editor",
       "TaskFlow/Features/Settings",
@@ -54,11 +55,13 @@
     "models": "TaskFlow/Models/TaskItem.swift",
     "domainLocking": "TaskFlow/Models/AreaReconciler.swift",
     "todayViewModel": "TaskFlow/Features/Today/TodayViewModel.swift",
+    "searchViewModel": "TaskFlow/Features/Search/SearchViewModel.swift",
     "areaViewModel": "TaskFlow/Features/Areas/AreaTasksViewModel.swift",
     "colors": "TaskFlow/DesignSystem/Colors.swift"
   },
-  "fixedTabs": ["Today", "Work", "Personal", "More"],
+  "fixedTabs": ["Work", "Home", "Search"],
   "fixedDomains": ["Work", "Personal"],
+  "displayAliases": { "Personal": "Home" },
   "doNotCommit": [
     ".derivedData/",
     "DerivedData/",

@@ -16,10 +16,10 @@ enum AreaNames {
     static let inbox = "Inbox"
 }
 
-/// Customer-facing domain label. Stored names are already the product names: Work and
-/// Personal. "Home" is retired and must not be reintroduced as a display alias.
+/// Customer-facing domain label. The second stored domain remains `Personal`; its display
+/// alias is `Home`. Work is unchanged.
 func areaDisplayName(_ name: String) -> String {
-    name
+    name == AreaNames.personal ? "Home" : name
 }
 
 // MARK: - One-time migration: global Inbox → first group's bucket
