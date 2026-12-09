@@ -171,12 +171,19 @@ struct AreaTasksView: View {
             if tasks.isEmpty {
                 todayPlaceholder
             } else {
-                taskRows(tasks)
-                    .clipShape(RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous))
-                    .background(
-                        RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
-                            .fill(Color(.secondarySystemGroupedBackground))
-                    )
+                VStack(spacing: 0) {
+                    taskRows(tasks)
+
+                    Divider()
+                        .padding(.leading, 54)
+
+                    addTodayRow
+                }
+                .clipShape(RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous))
+                .background(
+                    RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
+                        .fill(Color(.secondarySystemGroupedBackground))
+                )
             }
         }
         .accessibilityIdentifier("area-today-section")
@@ -211,6 +218,36 @@ struct AreaTasksView: View {
             RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
         )
+    }
+
+    private var addTodayRow: some View {
+        Button {
+            Haptics.impact(.light)
+            newTaskConfig = NewTaskSheetConfig(
+                initialDate: Calendar.current.startOfDay(for: Date()),
+                initialListID: defaultListID
+            )
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "plus")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(AppTheme.colors.tint)
+                    .frame(width: 28, height: 28)
+                    .background(AppTheme.colors.tint.opacity(0.12), in: Circle())
+
+                Text("Add a task for today")
+                    .font(AppTheme.fonts.subheadline)
+                    .foregroundStyle(AppTheme.colors.tint)
+
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Add a \(displayName) task for today")
+        .accessibilityIdentifier("area-add-today")
     }
 
     private func listSummary(for tasks: [TaskItem]) -> some View {
