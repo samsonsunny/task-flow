@@ -18,6 +18,7 @@ final class AreaTasksViewModel {
 
     private(set) var area: ReminderListGroup?
     private(set) var tasks: [TaskItem] = []
+    private(set) var todayTasks: [TaskItem] = []
     private(set) var pendingUndo: CompletionUndo?
 
     private var undoToken = UUID()
@@ -32,7 +33,8 @@ final class AreaTasksViewModel {
     func update(
         groups: [ReminderListGroup],
         lists: [ReminderList],
-        allTasks: [TaskItem]
+        allTasks: [TaskItem],
+        now: Date = Date()
     ) {
         self.allGroups = groups
         self.allLists = lists
@@ -41,6 +43,7 @@ final class AreaTasksViewModel {
         guard let area = groups.first(where: { $0.name == areaName }) else {
             self.area = nil
             tasks = []
+            todayTasks = []
             return
         }
         self.area = area
@@ -71,6 +74,39 @@ final class AreaTasksViewModel {
                 // Stable tiebreak: seeded fixtures and bulk sync can share a timestamp.
                 return (lhs.taskId ?? "") < (rhs.taskId ?? "")
             }
+
+        let todayStart = Calendar.current.startOfDay(for: now)
+        todayTasks = tasks
+            .filter { isDueTodayOrOverdue($0, now: now, todayStart: todayStart) }
+            .sorted { lhs, rhs in
+                let lOverdue = isOverdue(lhs, now: now, todayStart: todayStart)
+                let rOverdue = isOverdue(rhs, now: now, todayStart: todayStart)
+                if lOverdue != rOverdue { return lOverdue && !rOverdue }
+                let lhsDate = lhs.dueDate ?? .distantFuture
+                let rhsDate = rhs.dueDate ?? .distantFuture
+                if lhsDate != rhsDate { return lhsDate < rhsDate }
+                let lhsCreated = lhs.createdAt ?? .distantPast
+                let rhsCreated = rhs.createdAt ?? .distantPast
+                if lhsCreated != rhsCreated { return lhsCreated < rhsCreated }
+                return (lhs.taskId ?? "") < (rhs.taskId ?? "")
+            }
+    }
+
+    private func isDueTodayOrOverdue(_ task: TaskItem, now: Date, todayStart: Date) -> Bool {
+        guard !(task.isCompleted ?? false), let dueDate = task.dueDate else { return false }
+        if task.hasTime == true {
+            return Calendar.current.isDate(dueDate, inSameDayAs: now) || dueDate < now
+        }
+        let dueStart = Calendar.current.startOfDay(for: dueDate)
+        return dueStart == todayStart || dueStart < todayStart
+    }
+
+    private func isOverdue(_ task: TaskItem, now: Date, todayStart: Date) -> Bool {
+        guard !(task.isCompleted ?? false), let dueDate = task.dueDate else { return false }
+        if task.hasTime == true {
+            return dueDate < now
+        }
+        return Calendar.current.startOfDay(for: dueDate) < todayStart
     }
 
     // MARK: - Mutations

@@ -19,24 +19,6 @@ struct AreaTasksView: View {
         areaDisplayName(areaName)
     }
 
-    private var isWorkArea: Bool {
-        areaName == AreaNames.work
-    }
-
-    private var emptyStateSymbol: String {
-        isWorkArea ? "briefcase" : "person.crop.circle"
-    }
-
-    private var emptyStateTitle: String {
-        "No \(displayName.lowercased()) tasks yet"
-    }
-
-    private var emptyStateMessage: String {
-        isWorkArea
-            ? "Tasks you file under Work will show up here."
-            : "Tasks you file under Personal will show up here."
-    }
-
     @State private var viewModel: AreaTasksViewModel?
     @State private var editingTask: TaskItem?
     @State private var newTaskConfig: NewTaskSheetConfig?
@@ -103,110 +85,132 @@ struct AreaTasksView: View {
 
     @ViewBuilder
     private var listContent: some View {
-        Group {
-            if viewModel?.tasks.isEmpty ?? true {
-                emptyState
-            } else {
-                let tasks = viewModel?.tasks ?? []
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 12) {
-                            listSummary(for: tasks)
+        let tasks = viewModel?.tasks ?? []
+        let todayTasks = viewModel?.todayTasks ?? []
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    todaySection(tasks: todayTasks)
 
-                            LazyVStack(spacing: 0) {
-                                ForEach(Array(tasks.enumerated()), id: \.element.id) { index, task in
-                                    TaskRowView(
-                                        task: task,
-                                        isCompletedVisualState: task.isCompleted ?? false,
-                                        onToggleCompletion: {
-                                            Haptics.impact(.light)
-                                            viewModel?.toggleCompletion(for: task)
-                                        },
-                                        onDueDateAction: { action in
-                                            if action == .custom {
-                                                scheduleConfigTask = task
-                                            } else {
-                                                viewModel?.rescheduleTask(task, to: action)
-                                            }
-                                        },
-                                        onDelete: { viewModel?.delete(task) },
-                                        onTap: { editingTask = task },
-                                        showsDueDate: true,
-                                        showsListName: false,
-                                        showsRowBackground: false
-                                    )
+                    if !tasks.isEmpty {
+                        listSummary(for: tasks)
 
-                                    if index < tasks.count - 1 {
-                                        Divider()
-                                            .padding(.leading, 54)
-                                    }
-                                }
-                            }
+                        taskRows(tasks)
                             .clipShape(RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous))
                             .background(
                                 RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
                                     .fill(Color(.secondarySystemGroupedBackground))
                             )
-                        }
-                        .id("areaListTop")
-                        .padding(.horizontal, 20)
-                        .padding(.top, 2)
-                        .padding(.bottom, 100)
                     }
-                    .scrollIndicators(.hidden)
-                    .refreshable { refresh() }
-                    .onChange(of: appState.scrollToTopRequestIDs[areaName] ?? 0) { _, _ in
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            proxy.scrollTo("areaListTop", anchor: .top)
-                        }
-                    }
+                }
+                .id("areaListTop")
+                .padding(.horizontal, 20)
+                .padding(.top, 2)
+                .padding(.bottom, 100)
+            }
+            .scrollIndicators(.hidden)
+            .refreshable { refresh() }
+            .onChange(of: appState.scrollToTopRequestIDs[areaName] ?? 0) { _, _ in
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo("areaListTop", anchor: .top)
                 }
             }
         }
         .background(AppTheme.colors.pageBackground.ignoresSafeArea())
     }
 
-    private var emptyState: some View {
-        VStack(spacing: 18) {
-            ZStack {
-                Circle()
-                    .fill(AppTheme.colors.tint.opacity(0.10))
-                    .frame(width: 84, height: 84)
-                Image(systemName: emptyStateSymbol)
-                    .font(.system(size: 34, weight: .regular))
-                    .foregroundStyle(AppTheme.colors.tint)
-            }
+    @ViewBuilder
+    private func taskRows(_ rows: [TaskItem]) -> some View {
+        LazyVStack(spacing: 0) {
+            ForEach(Array(rows.enumerated()), id: \.element.id) { index, task in
+                TaskRowView(
+                    task: task,
+                    isCompletedVisualState: task.isCompleted ?? false,
+                    onToggleCompletion: {
+                        Haptics.impact(.light)
+                        viewModel?.toggleCompletion(for: task)
+                    },
+                    onDueDateAction: { action in
+                        if action == .custom {
+                            scheduleConfigTask = task
+                        } else {
+                            viewModel?.rescheduleTask(task, to: action)
+                        }
+                    },
+                    onDelete: { viewModel?.delete(task) },
+                    onTap: { editingTask = task },
+                    showsDueDate: true,
+                    showsListName: false,
+                    showsRowBackground: false
+                )
 
-            VStack(spacing: 6) {
-                Text(emptyStateTitle)
-                    .font(AppTheme.fonts.title)
-                    .foregroundStyle(AppTheme.colors.textPrimary)
-                Text(emptyStateMessage)
-                    .font(AppTheme.fonts.subheadline)
-                    .foregroundStyle(AppTheme.colors.textSecondary)
-                    .multilineTextAlignment(.center)
+                if index < rows.count - 1 {
+                    Divider()
+                        .padding(.leading, 54)
+                }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func todaySection(tasks: [TaskItem]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Text("Today")
+                    .font(AppTheme.fonts.captionSemibold)
+                    .foregroundStyle(AppTheme.colors.textSecondary)
+                Spacer(minLength: 0)
+                if !tasks.isEmpty {
+                    Text(tasks.count == 1 ? "1 task" : "\(tasks.count) tasks")
+                        .font(AppTheme.fonts.captionSemibold)
+                        .foregroundStyle(AppTheme.colors.textSecondary)
+                }
+            }
+            .padding(.horizontal, 4)
+
+            if tasks.isEmpty {
+                todayPlaceholder
+            } else {
+                taskRows(tasks)
+                    .clipShape(RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous))
+                    .background(
+                        RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
+                            .fill(Color(.secondarySystemGroupedBackground))
+                    )
+            }
+        }
+        .accessibilityIdentifier("area-today-section")
+    }
+
+    private var todayPlaceholder: some View {
+        VStack(spacing: 10) {
+            Text("Nothing due today")
+                .font(AppTheme.fonts.subheadline)
+                .foregroundStyle(AppTheme.colors.textSecondary)
 
             Button {
                 Haptics.impact(.light)
                 newTaskConfig = NewTaskSheetConfig(
-                    initialDate: nil,
+                    initialDate: Calendar.current.startOfDay(for: Date()),
                     initialListID: defaultListID
                 )
             } label: {
-                Label("New Task", systemImage: "plus")
+                Label("Add a task for today", systemImage: "plus")
                     .font(AppTheme.fonts.subheadlineSemibold)
                     .foregroundStyle(AppTheme.colors.textOnTint)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 11)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 9)
                     .background(AppTheme.colors.tint, in: Capsule())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("New \(displayName) task")
+            .accessibilityLabel("Add a \(displayName) task for today")
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.horizontal, 32)
-        .padding(.bottom, 60)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 20)
+        .background(
+            RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
     }
 
     private func listSummary(for tasks: [TaskItem]) -> some View {
