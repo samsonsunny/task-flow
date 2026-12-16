@@ -1,11 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// Cross-domain task search.
-///
-/// Finds incomplete tasks from both domains whose title or notes contain the query, then
-/// groups the matches by their list's domain. Views own `@Query`; this class only filters
-/// the supplied snapshot and performs the same save/notification mutations as the domain tabs.
+/// Searches incomplete work tasks by title or notes.
 @MainActor
 @Observable
 final class SearchViewModel {
@@ -17,7 +13,6 @@ final class SearchViewModel {
     private var currentQuery = ""
 
     private(set) var workResults: [TaskItem] = []
-    private(set) var homeResults: [TaskItem] = []
     private(set) var pendingUndo: CompletionUndo?
 
     private var undoToken = UUID()
@@ -35,7 +30,7 @@ final class SearchViewModel {
     }
 
     var resultCount: Int {
-        workResults.count + homeResults.count
+        workResults.count
     }
 
     // MARK: - Update Entry Point
@@ -54,11 +49,10 @@ final class SearchViewModel {
         let needle = normalizedQuery
         guard !needle.isEmpty else {
             workResults = []
-            homeResults = []
             return
         }
 
-        let matches = allTasks
+        workResults = allTasks
             .filter { task in
                 let isPendingUndo = pendingUndo?.id == task.persistentModelID
                 guard task.isCompleted != true || isPendingUndo else { return false }
@@ -73,19 +67,6 @@ final class SearchViewModel {
                 if lhsDate != rhsDate { return lhsDate > rhsDate }
                 return (lhs.taskId ?? "") < (rhs.taskId ?? "")
             }
-
-        workResults = matches.filter { domain(of: $0) == .work }
-        homeResults = matches.filter { domain(of: $0) == .home }
-    }
-
-    private enum Domain {
-        case work
-        case home
-    }
-
-    private func domain(of task: TaskItem) -> Domain {
-        let name = task.reminderList?.group?.name
-        return (name == AreaNames.personal || name == "Home") ? .home : .work
     }
 
     /// Recomputes after a save. `@Model` equality is identity-based, so a property-only

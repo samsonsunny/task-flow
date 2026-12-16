@@ -1,11 +1,9 @@
 import SwiftUI
 import SwiftData
 
-/// The flat task list behind the Work and Personal tabs.
+/// The flat task list behind the Work tab.
 ///
-/// This is not a schedule: every incomplete task filed in the area is shown, dated or not,
-/// newest created first. The area is resolved by its canonical name
-/// (`AreaNames`) because the locked areas are guaranteed by `AreaReconciler` on every launch.
+/// Every incomplete work task is shown, dated or not, newest created first.
 @MainActor
 @Observable
 final class AreaTasksViewModel {
@@ -231,5 +229,26 @@ final class AreaTasksViewModel {
         // it first or `recompute` puts the row straight back.
         allTasks.removeAll { $0.persistentModelID == task.persistentModelID }
         recompute()
+    }
+
+    @discardableResult
+    func createTask(title: String) -> TaskItem? {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        guard let targetList = area?.inboxBucket ?? allLists.first(where: {
+            $0.group?.persistentModelID == area?.persistentModelID
+        }) else { return nil }
+
+        let task = TaskItem(taskTitle: trimmed)
+        task.createdAt = Date()
+        task.reminderList = targetList
+        let siblings = allTasks.filter { $0.reminderList?.persistentModelID == targetList.persistentModelID }
+        task.sortOrder = nextSortOrder(for: siblings)
+        modelContext.insert(task)
+        try? modelContext.save()
+        BadgeService.update(modelContext: modelContext)
+        allTasks.insert(task, at: 0)
+        recompute()
+        return task
     }
 }

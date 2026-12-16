@@ -6,14 +6,14 @@ Load `ai/INDEX.md` before navigating, then open **one** doc from the router belo
 
 - **MVVM:** Views observe and delegate; ViewModels mutate. `@Observable` only (never `ObservableObject`/`@Published`); `@Query` in views; `modelContext` from view; `update()` after `modelContext.save()`. Details: `ai/ARCHITECTURE.md`.
 - **Product invariants (do not deviate):**
-  1. Exactly two domains, Work and Personal (`ReminderListGroup`, locked by `AreaReconciler`). No third domain, no user-created/renamed/deleted domains.
-  2. Root tabs are fixed: Work, Home, Search. Never add project/list/group tabs or `Later`/`Tomorrow`/`Upcoming` surfaces. Settings live behind the Search tab's gear; there is no More root tab.
-  3. Lists are optional organization inside one domain; a list's domain is fixed at creation. No new model fields for this distinction.
-  4. Each domain tab shows its own Today section (overdue + due-today); future/undated tasks stay in their domain. There is no cross-domain Today tab.
-  5. One protected Inbox per domain, identified by domain + name `Inbox`; never add a persisted pointer.
-  6. Extra groups fold into Work on launch, preserving lists and tasks.
-  7. Stored domains stay `Work`/`Personal`; customer-facing copy shows the second domain as "Home" via `areaDisplayName`.
-  8. No sidebar or `NavigationSplitView` root. Root navigation is the three-tab `TabView` (Work, Home, Search).
+  1. Exactly one domain: Work (`ReminderListGroup`, locked by `AreaReconciler`). No second domain; users cannot create/rename/delete domains.
+  2. No root tab bar and no search bar/surface. Root shows the Work task list only. Never add project/list/group tabs or `Later`/`Tomorrow`/`Upcoming` surfaces.
+  3. Lists are optional organization inside Work; list/domain schema stays compatible but the app exposes only Work. No new model fields for this distinction.
+  4. The Work view shows Work tasks (overdue/due-today and future/undated as defined by the live view). There is no cross-domain or Home/Personal surface.
+  5. One protected Inbox for Work, identified by domain + name `Inbox`; never add a persisted pointer.
+  6. Extra/legacy groups fold into Work on launch, preserving lists and tasks.
+  7. Stored domain remains `Work`. Do not reintroduce `Personal`/`Home` display aliases.
+  8. No sidebar, tab bar, or `NavigationSplitView` root. Root navigation is the Work task list.
 - Docs beat code when they disagree; fix the code, not the invariants.
 - **CloudKit:** any new field, relationship, or rename on an existing `@Model` requires a strictly higher `CURRENT_PROJECT_VERSION`. Details: `ai/CONVENTIONS.md`.
 - **Naming:** "Ahead" in customer-facing copy (App Store title: "Ahead: Work & Life Planner"); "TaskFlow" is internal only.

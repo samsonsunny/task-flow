@@ -59,9 +59,9 @@
     "areaViewModel": "TaskFlow/Features/Areas/AreaTasksViewModel.swift",
     "colors": "TaskFlow/DesignSystem/Colors.swift"
   },
-  "fixedTabs": ["Work", "Home", "Search"],
-  "fixedDomains": ["Work", "Personal"],
-  "displayAliases": { "Personal": "Home" },
+  "fixedTabs": [],
+  "fixedDomains": ["Work"],
+  "displayAliases": {},
   "doNotCommit": [
     ".derivedData/",
     "DerivedData/",

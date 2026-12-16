@@ -169,8 +169,8 @@ final class TodayViewModel {
         let options = [TodayFilterOption.all] + groups.filter { $0.isLocked }.map { group in
             TodayFilterOption(
                 filter: .area(group.persistentModelID),
-                title: areaDisplayName(group.name),
-                icon: icon(for: group)
+                title: "Work",
+                icon: "briefcase"
             )
         }
         filterOptions = options
@@ -182,11 +182,7 @@ final class TodayViewModel {
     }
 
     private func icon(for group: ReminderListGroup) -> String {
-        switch group.name {
-        case AreaNames.work: return "briefcase"
-        case AreaNames.personal: return "house"
-        default: return "folder"
-        }
+        "briefcase"
     }
 
     private func matchesAreaFilter(_ task: TaskItem) -> Bool {

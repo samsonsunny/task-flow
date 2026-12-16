@@ -10,22 +10,17 @@ final class AppState {
     private(set) var todayResetRequestID = 0
     private(set) var scrollToTopRequestIDs: [String: Int] = [:]
 
-    /// The domain currently being browsed and captured into. Session-scoped: never persisted,
-    /// so every launch starts on Work. Only Work and Personal are exposed; extra groups are
-    /// invalid legacy data and must not become a third selectable area.
+    /// The Work group currently being browsed. Session-scoped.
     private(set) var selectedAreaID: ReminderListGroup.ID?
-    /// Work first, then Personal.
     private(set) var areas: [ReminderListGroup] = []
 
-    /// Resolves against the live group objects, so a merge that deleted the previously
-    /// selected area falls through to Work instead of retaining a stale identifier.
     var selectedArea: ReminderListGroup? {
         guard let selectedAreaID else { return areas.first }
         return areas.first { $0.persistentModelID == selectedAreaID } ?? areas.first
     }
 
     func updateAreas(_ groups: [ReminderListGroup]) {
-        let ordered = Self.orderAreas(groups.filter { $0.isLocked })
+        let ordered = groups.filter { $0.isLocked && $0.name == AreaNames.work }
         let ids = Set(ordered.map(\.persistentModelID))
         areas = ordered
         guard let selectedAreaID, ids.contains(selectedAreaID) else {
@@ -42,12 +37,6 @@ final class AppState {
     func selectArea(id: ReminderListGroup.ID?) {
         guard let id, areas.contains(where: { $0.persistentModelID == id }) else { return }
         selectedAreaID = id
-    }
-
-    private static func orderAreas(_ groups: [ReminderListGroup]) -> [ReminderListGroup] {
-        let work = groups.first { $0.name == "Work" }
-        let personal = groups.first { $0.name == "Personal" && $0.persistentModelID != work?.persistentModelID }
-        return [work, personal].compactMap { $0 }
     }
 
     private static let _currentDate: Date = {

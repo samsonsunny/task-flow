@@ -920,17 +920,9 @@ enum TaskFlowSchemaV10: VersionedSchema {
 
         var remindersArray: [TaskItem] { reminders ?? [] }
 
-        /// The area's Inbox bucket — derived, never persisted.
+        /// The Work Inbox bucket — derived, never persisted.
         ///
-        /// A bucket is the owning area's list named "Inbox". This is a computed property
-        /// rather than a stored pointer because the CloudKit production schema for this
-        /// record is already sealed: adding `defaultForGroup` to it makes every mirroring
-        /// export abort with "Cannot create or modify field in production schema",
-        /// silently stranding local changes off-device.
-        ///
-        /// Work and Personal keep a name-based bucket. A user-created project may rename
-        /// its bucket, in which case the oldest list inherits the role (see
-        /// `ReminderListGroup.inboxBucket`).
+        /// CloudKit production schema is sealed, so this cannot be a stored pointer.
         var isBucket: Bool {
             guard let group else { return false }
             return group.inboxBucket?.persistentModelID == persistentModelID
@@ -969,23 +961,12 @@ enum TaskFlowSchemaV10: VersionedSchema {
 
         var listsArray: [ReminderList] { lists ?? [] }
 
-        /// Whether this area is one of the two locked areas — derived, never persisted.
-        ///
-        /// `isLocked` was a stored `Bool` on this record in the uncommitted areas work. The
-        /// CloudKit production schema for `ReminderListGroup` is already sealed, so the
-        /// extra column made every export abort. `AreaReconciler` renames the two locked
-        /// areas to the canonical names on every launch and merges away everything else,
-        /// so the name alone determines lock state.
+        /// Whether this is the locked Work group — derived, never persisted.
         var isLocked: Bool {
-            name == AreaNames.work || name == AreaNames.personal
+            name == AreaNames.work
         }
 
-        /// The area's Inbox bucket — derived, never persisted (see `ReminderList.isBucket`).
-        ///
-        /// Named "Inbox" for the canonical shape. A user-created project may rename or delete
-        /// its bucket; in that case the oldest remaining list inherits the role so the area
-        /// always has a default target and the reconciler does not recreate a second Inbox.
-        /// Locked areas (Work/Personal) keep the name-based bucket and stay protected.
+        /// The Work Inbox bucket — derived, never persisted.
         var inboxBucket: ReminderList? {
             if let named = listsArray.first(where: { $0.name == AreaNames.inbox }) {
                 return named

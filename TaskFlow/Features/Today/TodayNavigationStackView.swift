@@ -52,7 +52,7 @@ private enum TodayRoute: Hashable {
 
 #Preview {
     let container = TaskPreviewData.container()
-    TaskPreviewData.seedReminderHomeFixture(into: container)
+    TaskPreviewData.seedWorkFixture(into: container)
     return TodayNavigationStackView()
         .modelContainer(container)
         .environment(AppState())

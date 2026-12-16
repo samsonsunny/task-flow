@@ -190,7 +190,7 @@ struct ScheduledTasksView: View {
 
 #Preview {
     let container = TaskPreviewData.container()
-    TaskPreviewData.seedReminderHomeFixture(into: container)
+    TaskPreviewData.seedWorkFixture(into: container)
     return NavigationStack {
         ScheduledTasksView()
     }

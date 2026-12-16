@@ -1,10 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// One domain's tasks: the Work and Personal tabs.
-///
-/// Each domain is a single flat list that answers "everything I filed here" rather than
-/// "what is due". Lists are an internal storage detail and are not exposed.
+/// The Work task list: a flat view of all incomplete work tasks.
 struct AreaTasksView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppState.self) private var appState
@@ -15,25 +12,20 @@ struct AreaTasksView: View {
 
     let areaName: String
 
-    private var displayName: String {
-        areaDisplayName(areaName)
-    }
+    private var displayName: String { "Work" }
 
     @State private var viewModel: AreaTasksViewModel?
     @State private var editingTask: TaskItem?
     @State private var newTaskConfig: NewTaskSheetConfig?
     @State private var scheduleConfigTask: TaskItem?
+    @State private var quickCaptureText = ""
+    @FocusState private var quickCaptureFocused: Bool
 
     var body: some View {
         NavigationStack {
             listContent
-                .overlay(alignment: .bottomTrailing) {
-                    FloatingAddButton {
-                        newTaskConfig = NewTaskSheetConfig(
-                            initialDate: nil,
-                            initialListID: defaultListID
-                        )
-                    }
+                .safeAreaInset(edge: .bottom) {
+                    quickCaptureBar
                 }
                 .overlay(alignment: .top) {
                     if let pending = viewModel?.pendingUndo {
@@ -109,6 +101,8 @@ struct AreaTasksView: View {
                 .padding(.bottom, 100)
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            .simultaneousGesture(TapGesture().onEnded { quickCaptureFocused = false })
             .refreshable { refresh() }
             .onChange(of: appState.scrollToTopRequestIDs[areaName] ?? 0) { _, _ in
                 withAnimation(.easeInOut(duration: 0.25)) {
@@ -117,6 +111,56 @@ struct AreaTasksView: View {
             }
         }
         .background(AppTheme.colors.pageBackground.ignoresSafeArea())
+    }
+
+    private var quickCaptureBar: some View {
+        HStack(spacing: 10) {
+            TextField("Add a task...", text: $quickCaptureText)
+                .focused($quickCaptureFocused)
+                .onSubmit { commitQuickCapture() }
+                .submitLabel(.send)
+                .textInputAutocapitalization(.sentences)
+                .accessibilityIdentifier("quick-capture-field")
+
+            Button {
+                commitQuickCapture()
+            } label: {
+                Image(systemName: "arrow.up.circle.fill")
+                    .font(.system(size: 28))
+                    .foregroundStyle(canCommitQuickCapture ? AppTheme.colors.tint : AppTheme.colors.textTertiary)
+            }
+            .buttonStyle(.plain)
+            .disabled(!canCommitQuickCapture)
+            .accessibilityIdentifier("quick-capture-submit")
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(.regularMaterial)
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 8)
+        .background(AppTheme.colors.pageBackground.opacity(0.96))
+    }
+
+    private var canCommitQuickCapture: Bool {
+        !quickCaptureText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private func commitQuickCapture() {
+        let text = quickCaptureText
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            quickCaptureFocused = false
+            return
+        }
+        _ = viewModel?.createTask(title: text)
+        quickCaptureText = ""
     }
 
     @ViewBuilder
@@ -276,16 +320,8 @@ struct AreaTasksView: View {
 
 #Preview("Work") {
     let container = TaskPreviewData.container()
-    TaskPreviewData.seedBothAreasFixture(into: container)
+    TaskPreviewData.seedWorkFixture(into: container)
     return AreaTasksView(areaName: AreaNames.work)
-        .modelContainer(container)
-        .environment(AppState())
-}
-
-#Preview("Personal") {
-    let container = TaskPreviewData.container()
-    TaskPreviewData.seedBothAreasFixture(into: container)
-    return AreaTasksView(areaName: AreaNames.personal)
         .modelContainer(container)
         .environment(AppState())
 }

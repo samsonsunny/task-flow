@@ -59,7 +59,7 @@ struct TaskFlowApp: App {
 
         if arguments.contains("UITEST_FIXTURE_REMINDER_HOME") {
             let container = TaskPreviewData.container()
-            TaskPreviewData.seedReminderHomeFixture(into: container, now: fixedNow)
+            TaskPreviewData.seedWorkFixture(into: container, now: fixedNow)
             return container
         }
 

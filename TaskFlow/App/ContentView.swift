@@ -41,7 +41,7 @@ struct ContentView: View {
 
 #Preview("With Tasks") {
     let container = TaskPreviewData.container()
-    TaskPreviewData.seedReminderHomeFixture(into: container)
+    TaskPreviewData.seedWorkFixture(into: container)
     return ContentView()
         .modelContainer(container)
         .environment(AppState())

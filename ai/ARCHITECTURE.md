@@ -18,21 +18,21 @@ Co-location: `Features/` holds screens (View + ViewModel); `Views/Components/` h
 
 If code disagrees with these, the docs are the target — fix the code.
 
-1. Exactly two domains: Work and Personal, represented by `ReminderListGroup` (legacy type name), seeded and locked by `AreaReconciler`. No third domain; users cannot create/rename/delete domains.
-2. Root tabs are fixed: Work, Home, Search. No tabs for projects, lists, user groups, or legacy `Later`/`Tomorrow`/`Upcoming`. Same tabs on every device/size class. Settings live behind the Search tab's gear; there is no More root tab.
-3. Projects/lists are optional organization inside a domain. Every `ReminderList` belongs to exactly one domain; its domain is fixed at creation. Projects never become tabs.
-4. Each domain tab shows its own Today section (overdue + due-today) for that domain. Future/undated tasks stay in their domain. There is no cross-domain Today tab.
-5. Each domain owns one protected Inbox bucket. New tasks without a project land there. Identity is domain membership + canonical name `Inbox`; never add a persisted pointer (CloudKit schema is sealed).
-6. No new model fields for the domain/project distinction. Extra groups fold into Work on launch, preserving lists and tasks.
-7. Stored domains remain `Work`/`Personal`. Customer-facing copy renders the second domain as "Home" through `areaDisplayName`; no other display aliases.
-8. No sidebar or `NavigationSplitView` root. Root navigation is the three-tab `TabView` (Work, Home, Search).
+1. Exactly one domain: Work, represented by `ReminderListGroup` (legacy type name), seeded and locked by `AreaReconciler`. No second domain; users cannot create/rename/delete domains.
+2. No root tab bar and no search bar/surface. Root shows the Work task list only. No tabs for projects, lists, user groups, Home/Personal, or legacy `Later`/`Tomorrow`/`Upcoming`.
+3. Projects/lists are optional organization inside Work. The model stays domain-compatible, but the app exposes only Work. Projects never become tabs.
+4. The Work view shows Work tasks (overdue/due-today and future/undated as defined by the live view). There is no cross-domain or Home/Personal surface.
+5. Work owns one protected Inbox bucket. New tasks without a project land there. Identity is domain membership + canonical name `Inbox`; never add a persisted pointer (CloudKit schema is sealed).
+6. No new model fields for the domain/project distinction. Extra/legacy groups fold into Work on launch, preserving lists and tasks.
+7. Stored domain remains `Work`. Do not reintroduce `Personal`/`Home` display aliases.
+8. No sidebar, tab bar, or `NavigationSplitView` root. Root navigation is the Work task list.
 
 Source of truth: `Features/MainTabView.swift`, `Features/Search/SearchViewModel.swift`, `Models/AreaReconciler.swift`, `Features/Areas/AreaTasksViewModel.swift`.
 
 ## Stale patterns to reject
 
 - Sidebar navigation, `NavigationSplitView`, project tabs, user-created groups.
-- Per-area time views (Work's "Tomorrow", etc.).
+- Home/Personal surfaces, per-area time views, cross-domain Today sections.
 - Extending `Features/Home/`, `Features/Tasks/Timeline/`, or the `Today`/`Tomorrow`/`Upcoming` stub views.
 
 `openspec/` was deleted in `0c991b4`; its old change proposals are not authoritative. Do not resurrect them.

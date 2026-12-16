@@ -1,11 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// The Search root tab content: finds incomplete tasks across both domains and groups the
-/// matches by domain. Settings remain reachable from the gear in the navigation bar.
-///
-/// The enclosing `NavigationStack` and the search field are provided by `MainTabView`, which
-/// hosts this view in a `Tab(role: .search)`.
+/// Search across incomplete work tasks. Settings are reachable from the gear.
 struct SearchView: View {
     @Environment(\.modelContext) private var modelContext
 
@@ -98,7 +94,7 @@ struct SearchView: View {
                     .foregroundStyle(AppTheme.colors.textTertiary)
             }
         } description: {
-            Text("Find a task by title or notes across Work and Home.")
+            Text("Find a task by title or notes.")
                 .foregroundStyle(AppTheme.colors.textSecondary)
         }
     }
@@ -106,8 +102,16 @@ struct SearchView: View {
     private var resultsList: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 20) {
-                domainSection(title: areaDisplayName(AreaNames.work), tasks: viewModel?.workResults ?? [])
-                domainSection(title: areaDisplayName(AreaNames.personal), tasks: viewModel?.homeResults ?? [])
+                if let tasks = viewModel?.workResults, !tasks.isEmpty {
+                    VStack(spacing: 0) {
+                        taskRows(tasks)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous))
+                    .background(
+                        RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
+                            .fill(Color(.secondarySystemGroupedBackground))
+                    )
+                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -115,28 +119,6 @@ struct SearchView: View {
         }
         .scrollIndicators(.hidden)
         .refreshable { refresh() }
-    }
-
-    @ViewBuilder
-    private func domainSection(title: String, tasks: [TaskItem]) -> some View {
-        if !tasks.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(title)
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.colors.textSecondary)
-                    .padding(.horizontal, 4)
-
-                VStack(spacing: 0) {
-                    taskRows(tasks)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous))
-                .background(
-                    RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
-                        .fill(Color(.secondarySystemGroupedBackground))
-                )
-            }
-            .accessibilityIdentifier("search-section-\(title)")
-        }
     }
 
     @ViewBuilder

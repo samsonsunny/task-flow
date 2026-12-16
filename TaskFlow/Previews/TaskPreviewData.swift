@@ -54,56 +54,17 @@ enum TaskPreviewData {
     }
 
     @discardableResult
-    static func seedReminderHomeFixture(into container: ModelContainer, now: Date = Date(), calendar: Calendar = .current) -> [TaskItem] {
+    static func seedWorkFixture(into container: ModelContainer, now: Date = Date(), calendar: Calendar = .current) -> [TaskItem] {
         let defaultList = seedDefaultAreas(in: container.mainContext)[0].inboxBucket!
         let todayStart = calendar.startOfDay(for: now)
         let tomorrowStart = calendar.date(byAdding: .day, value: 1, to: todayStart)
 
-        let todayTask = TaskItem(
-            taskTitle: "Confirm travel details",
-            dueDate: todayStart,
-            reminderList: defaultList
-        )
-
-        let tomorrowTask = TaskItem(
-            taskTitle: "Reply to design review",
-            dueDate: tomorrowStart,
-            reminderList: defaultList
-        )
-
-        let upcomingTask = TaskItem(
-            taskTitle: "Prepare sprint review",
-            dueDate: calendar.date(byAdding: .day, value: 3, to: todayStart),
-            reminderList: defaultList
-        )
-
-        let scheduledTask = TaskItem(
-            taskTitle: "Draft launch checklist",
-            dueDate: calendar.date(byAdding: .day, value: 8, to: todayStart),
-            reminderList: defaultList
-        )
-
-        let overdueTask = TaskItem(
-            taskTitle: "Pay electricity bill",
-            dueDate: calendar.date(byAdding: .day, value: -2, to: todayStart),
-            reminderList: defaultList
-        )
-
-        let completedTask = TaskItem(
-            taskTitle: "Submit tax documents",
-            dueDate: calendar.date(byAdding: .day, value: -1, to: todayStart),
-            reminderList: defaultList
-        )
-        completedTask.isCompleted = true
-        completedTask.completionDate = now
-
         let tasks = [
-            todayTask,
-            tomorrowTask,
-            upcomingTask,
-            scheduledTask,
-            overdueTask,
-            completedTask
+            TaskItem(taskTitle: "Confirm travel details", dueDate: todayStart, reminderList: defaultList),
+            TaskItem(taskTitle: "Reply to design review", dueDate: tomorrowStart, reminderList: defaultList),
+            TaskItem(taskTitle: "Prepare sprint review", dueDate: calendar.date(byAdding: .day, value: 3, to: todayStart), reminderList: defaultList),
+            TaskItem(taskTitle: "Draft launch checklist", dueDate: calendar.date(byAdding: .day, value: 8, to: todayStart), reminderList: defaultList),
+            TaskItem(taskTitle: "Pay electricity bill", dueDate: calendar.date(byAdding: .day, value: -2, to: todayStart), reminderList: defaultList)
         ]
 
         tasks.forEach { container.mainContext.insert($0) }
@@ -206,59 +167,19 @@ enum TaskPreviewData {
         return tasks
     }
 
-    /// Seeds the canonical default areas (Work, Personal) each with an Inbox bucket.
-    /// Returns the seeded groups ordered Work first, then Personal.
+    /// Seeds the canonical Work group with an Inbox bucket.
     @discardableResult
     static func seedDefaultAreas(in context: ModelContext) -> [ReminderListGroup] {
         TaskFlow.seedDefaultAreas(in: context)
     }
 
-    // MARK: - Home fixtures
-
-    /// Seeds a both-areas store: Work with an Inbox bucket plus two custom lists,
-    /// Personal with an Inbox bucket plus one custom list, and dated tasks in both
-    /// areas so Home's sections, summary counts, and the cross-area nudge are all
-    /// exercisable in one fixture.
     @discardableResult
     static func seedBothAreasFixture(
         into container: ModelContainer,
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> [TaskItem] {
-        let context = container.mainContext
-        let areas = seedDefaultAreas(in: context)
-        guard let work = areas.first(where: { $0.name == "Work" }),
-              let personal = areas.first(where: { $0.name == "Personal" })
-        else { return [] }
-
-        let todayStart = calendar.startOfDay(for: now)
-        let tomorrowStart = calendar.date(byAdding: .day, value: 1, to: todayStart) ?? todayStart
-        let yesterdayStart = calendar.date(byAdding: .day, value: -1, to: todayStart) ?? todayStart
-
-        let workMeetings = makeList(named: "Meetings", in: work, context: context)
-        let workProjects = makeList(named: "Projects", in: work, context: context)
-        let personalErrands = makeList(named: "Errands", in: personal, context: context)
-
-        var tasks: [TaskItem] = [
-            TaskItem(taskTitle: "Standup notes", dueDate: todayStart, reminderList: workMeetings),
-            TaskItem(taskTitle: "Overdue invoice", dueDate: yesterdayStart, reminderList: workProjects),
-            TaskItem(taskTitle: "Undated backlog item", dueDate: nil, reminderList: work.inboxBucket),
-            TaskItem(taskTitle: "Renew passport", dueDate: todayStart, reminderList: personal.inboxBucket),
-            TaskItem(taskTitle: "Book dentist", dueDate: tomorrowStart, reminderList: personalErrands)
-        ]
-
-        let personalOverdue = TaskItem(taskTitle: "Return library book", dueDate: yesterdayStart, reminderList: personalErrands)
-        personalOverdue.notes = "Overdue in the other area — drives the cross-area nudge."
-        tasks.append(personalOverdue)
-
-        let personalDone = TaskItem(taskTitle: "Water the plants", dueDate: todayStart, reminderList: personal.inboxBucket)
-        personalDone.isCompleted = true
-        personalDone.completionDate = now
-        tasks.append(personalDone)
-
-        tasks.forEach { context.insert($0) }
-        try? context.save()
-        return tasks
+        seedWorkFixture(into: container, now: now, calendar: calendar)
     }
 
     /// Seeds a diverged store with a third area, used to verify the silent merge into

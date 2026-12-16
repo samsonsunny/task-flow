@@ -9,15 +9,12 @@ TaskFlow keeps task capture simple: add a task quickly and see it in a calm, scr
 
 ## Key Features
 
-- Fixed three-tab navigation: `Work`, `Home`, `Search`
-- Exactly two permanent domains: Work and Personal (Home)
-- Projects/lists as optional organization inside a domain
-- Per-domain Today sections showing overdue and due-today tasks
-- Cross-domain search across both domains, grouped by domain
-- Domain task surfaces with list and board display modes
-- Per-domain Inbox bucket for tasks created without a project
+- Single Work task list (no tab bar, no search bar)
+- Exactly one domain: Work
+- Projects/lists as optional organization inside Work
+- Work task list showing overdue, due-today, future, and undated tasks
+- Per-domain-model Inbox bucket for tasks created without a project
 - Fast task capture and editing with scheduling, subtasks, and priorities
-- Settings (notifications, appearance, iCloud) behind the Search tab's gear
 - Local storage via SwiftData with iCloud sync
 
 ## Platforms

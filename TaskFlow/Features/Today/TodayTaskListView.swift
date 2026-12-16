@@ -1,26 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// The two fixed domains surfaced as Today sections. Layout-only: tasks themselves stay
-/// owned by the ViewModel and are split by their list's group name.
-private enum TodayDomain: String {
-    case work
-    case personal
-
-    var title: String {
-        switch self {
-        case .work: return "Work"
-        case .personal: return "Personal"
-        }
-    }
-
-    var areaName: String {
-        switch self {
-        case .work: return AreaNames.work
-        case .personal: return AreaNames.personal
-        }
-    }
-}
+/// Retained Today view content; shows work tasks only.
 
 struct TodayTaskListView: View {
     @Environment(\.modelContext) private var modelContext
@@ -118,29 +99,6 @@ struct TodayTaskListView: View {
         lists.first(where: { $0.isBucket })?.persistentModelID ?? lists.first?.persistentModelID
     }
 
-    private func tasks(for domain: TodayDomain, from all: [TaskItem]) -> [TaskItem] {
-        all.filter { task in
-            let name = task.reminderList?.group?.name
-            switch domain {
-            case .work: return name == AreaNames.work
-            case .personal: return name == AreaNames.personal || name == "Home"
-            }
-        }
-    }
-
-    /// Each section creates into its own domain's Inbox, never the other domain's.
-    private func inboxListID(for domain: TodayDomain) -> ReminderList.ID? {
-        guard let group = groups.first(where: { $0.name == domain.areaName }) else { return nil }
-        return group.inboxBucket?.persistentModelID
-    }
-
-    private func addTask(for domain: TodayDomain) {
-        newTaskConfig = NewTaskSheetConfig(
-            initialDate: calendar.startOfDay(for: Date()),
-            initialListID: inboxListID(for: domain)
-        )
-    }
-
     @ViewBuilder
     private var content: some View {
         let visible = viewModel?.visibleTasks ?? []
@@ -149,8 +107,7 @@ struct TodayTaskListView: View {
                 if visible.isEmpty {
                     emptyState
                 } else {
-                    domainSection(.work, tasks: tasks(for: .work, from: visible))
-                    domainSection(.personal, tasks: tasks(for: .personal, from: visible))
+                    taskSection(tasks: visible)
                 }
             }
             .padding(.horizontal, 20)
@@ -181,37 +138,18 @@ struct TodayTaskListView: View {
         .frame(maxWidth: .infinity, minHeight: 320, alignment: .center)
     }
 
-    @ViewBuilder
-    private func domainSection(_ domain: TodayDomain, tasks: [TaskItem]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Text(domain.title)
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.colors.textSecondary)
-                Spacer(minLength: 0)
-                addTaskButton(for: domain)
-            }
-            .padding(.horizontal, 4)
 
-            VStack(spacing: 0) {
-                if tasks.isEmpty {
-                    Text("Nothing due today")
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.colors.textTertiary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 18)
-                } else {
-                    taskRows(tasks)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous))
-            .background(
-                RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
-                    .fill(Color(.secondarySystemGroupedBackground))
-            )
+
+    @ViewBuilder
+    private func taskSection(tasks: [TaskItem]) -> some View {
+        VStack(spacing: 0) {
+            taskRows(tasks)
         }
-        .accessibilityIdentifier("today-section-\(domain.rawValue)")
+        .clipShape(RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous))
+        .background(
+            RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
     }
 
     @ViewBuilder
@@ -245,21 +183,6 @@ struct TodayTaskListView: View {
         }
     }
 
-    private func addTaskButton(for domain: TodayDomain) -> some View {
-        Button {
-            addTask(for: domain)
-        } label: {
-            Image(systemName: "plus")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(AppTheme.colors.tint)
-                .frame(width: 28, height: 28)
-                .background(AppTheme.colors.tint.opacity(0.12), in: Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Add \(domain.title) task")
-        .accessibilityIdentifier("today-add-\(domain.rawValue)")
-    }
-
     private func bootstrap() {
         if viewModel == nil {
             viewModel = TodayViewModel(modelContext: modelContext)
@@ -286,7 +209,7 @@ struct TodayTaskListView: View {
 
 #Preview {
     let container = TaskPreviewData.container()
-    TaskPreviewData.seedReminderHomeFixture(into: container)
+    TaskPreviewData.seedWorkFixture(into: container)
     return TodayTaskListView()
         .modelContainer(container)
         .environment(AppState())

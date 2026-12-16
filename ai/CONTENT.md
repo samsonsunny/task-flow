@@ -8,7 +8,7 @@ Load this only for blog, Dev.to, marketing copy, or article work. The `content/`
 
 - Download CTA: `https://apps.apple.com/us/app/wednesday/id1455779789`
 - Code, folders (`TaskFlow/`), internal docs keep "TaskFlow".
-- Tab names Today / Work / Personal / More are customer-facing; keep them as-is. Never call Personal "Home" in copy.
+- Tab names Work / Search are customer-facing; keep them as-is. Do not reintroduce Home/Personal in copy.
 
 ## Process
 
