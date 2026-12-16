@@ -30,17 +30,14 @@ Never load: `.derivedData/`, `DerivedData/`, `build/`, `.env`, `.email-agent/`, 
 
 | Directory | Files / lines | Entry point |
 |---|---|---|
-| `App/` | 3 / 270 | `TaskFlowApp.swift`, `ContentView.swift`, `AppState.swift` |
+| `App/` | 3 / ~200 | `TaskFlowApp.swift`, `ContentView.swift`, `AppState.swift` |
 | `Features/` root | 1 / 59 | `MainTabView.swift` — root wrapper for Work view (no tab bar/search) |
-| `Features/Search/` | 2 / 399 | `SearchView.swift`, `SearchViewModel.swift` — retained source, not in root nav |
-| `Features/Today/` | 10 / 1,648 | `TodayTaskListView.swift`, `TodayViewModel.swift` — retained source, not a root tab |
-| `Features/Areas/` | 2 / 449 | `AreaTasksView.swift`, `AreaTasksViewModel.swift` — Work tab content |
+| `Features/Areas/` | 2 / 449 | `AreaTasksView.swift`, `AreaTasksViewModel.swift` — Work screen |
 | `Features/Editor/` | 5 / 1,040 | `EditorView.swift`, `EditorViewModel.swift`, `Draft.swift` |
-| `Features/Settings/` | 1 / 154 | `MoreView.swift` |
-| `Views/Components/` | 8 / 789 | `TaskRowView.swift`, `BulkActionsToolbar.swift` |
+| `Views/Components/` | 3 / ~530 | `TaskRowView.swift`, `UndoToast.swift`, `SelectionCircle.swift` |
 | `Models/` | 4 / 1,631 | `TaskItem.swift`, `AreaReconciler.swift` |
 | `DesignSystem/` | 4 / 179 | `Colors.swift`, `Typography.swift`, `Theme.swift`, `Radius.swift` |
-| `Utilities/` | 11 / 582 | `NotificationService.swift`, `SortOrderMidpoint.swift`, etc. |
+| `Utilities/` | 6 / ~360 | `NotificationService.swift`, `SortOrderMidpoint.swift`, etc. |
 | `Previews/` | 1 / 304 | `TaskPreviewData.swift` |
 
 ### Live helpers in a legacy-named folder
@@ -51,7 +48,7 @@ Never load: `.derivedData/`, `DerivedData/`, `build/`, `.env`, `.email-agent/`, 
 |---|---|---|
 | `Features/Tasks/Timeline/` | 3 / 1,157 | `ReminderSegment`, `ReminderSegmentLogic`, `TaskUIModel`, `ReminderSegmentViewModel` helpers |
 
-Deleted as dead code: `Features/Home/`, `TimelineView.swift`, and the `Today`/`Tomorrow`/`Upcoming` stub views.
+Deleted as dead code: `Features/Home/`, `Features/Today/`, `Features/Search/`, `Features/Settings/`, `TimelineView.swift`, and the `Today`/`Tomorrow`/`Upcoming` stub views.
 
 ## File-level index
 
@@ -68,29 +65,7 @@ Deleted as dead code: `Features/Home/`, `TimelineView.swift`, and the `Today`/`T
 | `Models/ListSection.swift` | 35 | `ListSection` |
 | `Previews/TaskPreviewData.swift` | 304 | `TaskPreviewData` — preview container/seeds |
 
-### Features/Today (retained source; no longer a root tab)
-
-| File | Lines | Declares / role |
-|---|---:|---|
-| `Today/UpcomingAgendaView.swift` | 324 | `UpcomingAgendaView`, `UpcomingDaySection` |
-| `Today/MonthCalendarView.swift` | 306 | `MonthCalendarView` — multi-year strip |
-| `Today/TodayViewModel.swift` | 256 | `TodayViewModel`, `TodayAreaFilter`, `TodaySection` |
-| `Today/ScheduledTaskListView.swift` | 212 | `ScheduledTaskListView`, `ScheduledDaySection` |
-| `Today/TodayTaskListView.swift` | 192 | `TodayTaskListView` — retained source; work-only, no longer a root tab |
-| `Today/ScheduledTasksView.swift` | 177 | `ScheduledTasksView` |
-| `Today/TodayNavigationStackView.swift` | 59 | `TodayNavigationStackView`, `TodayRoute` |
-| `Today/TaskListContentHeader.swift` | 45 | `TaskListContentHeader` |
-| `Today/TodayTaskList.swift` | 45 | `TodayTaskList` |
-| `Today/TodayDateWindow.swift` | 32 | `TodayDateWindow` — date bounds |
-
-### Features/Search
-
-| File | Lines | Declares / role |
-|---|---:|---|
-| `Search/SearchView.swift` | 192 | `SearchView` — work task search content |
-| `Search/SearchViewModel.swift` | 207 | `SearchViewModel` — filters work tasks |
-
-### Features/Areas, Editor, Settings
+### Features/Areas and Editor
 
 | File | Lines | Declares / role |
 |---|---:|---|
@@ -101,30 +76,19 @@ Deleted as dead code: `Features/Home/`, `TimelineView.swift`, and the `Today`/`T
 | `Editor/Draft.swift` | 192 | `ReminderDraft`, `ReminderDraftMapper` |
 | `Editor/DatePickerSheet.swift` | 135 | `TaskScheduleDatePickerSheet` |
 | `Editor/DatePickerViewModel.swift` | 55 | `TaskScheduleDatePickerViewModel`, `ExpandedPicker` |
-| `Settings/MoreView.swift` | 154 | `MoreView` — settings (presented from the Search tab's gear) |
 
 ### Shared UI + utilities
 
 | File | Lines | Declares / role |
 |---|---:|---|
 | `Views/Components/TaskRowView.swift` | 457 | `TaskRowView`, `DueDateAction` |
-| `Views/Components/BulkActionsToolbar.swift` | 114 | `BulkActionsToolbar` |
-| `Views/Components/ConfirmationOverlay.swift` | 72 | `ConfirmationOverlay` |
 | `Views/Components/UndoToast.swift` | 59 | `UndoToast` |
-| `Views/Components/FloatingAddButton.swift` | 34 | `FloatingAddButton` |
 | `Views/Components/SelectionCircle.swift` | 26 | `SelectionCircle` |
-| `Views/Components/NonDismissingTextField.swift` | 17 | `NonDismissingTextField` |
-| `Views/Components/SyncRefresh.swift` | 11 | Sync refresh view modifier |
 | `Utilities/NotificationService.swift` | 153 | `NotificationService`, `DailyReminderKeys` |
 | `Utilities/SortOrderMidpoint.swift` | 96 | Ordering math |
-| `Utilities/TabBarVisibilityAdjuster.swift` | 75 | `TabBarVisibilityAdjuster` |
-| `Utilities/ScrollAnimationController.swift` | 72 | `ScrollAnimationController` |
 | `Utilities/TaskTreeFlattener.swift` | 71 | `TaskTreeFlattener`, `FlatTaskNode` |
-| `Utilities/InteractivePopGestureEnabler.swift` | 42 | `InteractivePopGestureEnabler` |
 | `Utilities/BadgeService.swift` | 19 | `BadgeService` |
-| `Utilities/PersistentIdentifier+StableKey.swift` | 19 | Stable key helper |
 | `Utilities/Haptics.swift` | 16 | `Haptics` |
-| `Utilities/DateRounding.swift` | 10 | Date rounding |
 | `Utilities/CompletionUndo.swift` | 9 | `CompletionUndo` |
 | `DesignSystem/Colors.swift` | 58 | `AppColors` — semantic tokens |
 | `DesignSystem/Typography.swift` | 65 | `AppFont` |

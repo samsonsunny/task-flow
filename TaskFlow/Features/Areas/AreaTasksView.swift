@@ -1,10 +1,15 @@
 import SwiftUI
 import SwiftData
 
+private struct NewTaskSheetConfig: Identifiable {
+    let id = UUID()
+    let initialDate: Date?
+    let initialListID: ReminderList.ID?
+}
+
 /// The Work task list: a flat view of all incomplete work tasks.
 struct AreaTasksView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(AppState.self) private var appState
 
     @Query(sort: \ReminderListGroup.sortOrder, order: .forward) private var groups: [ReminderListGroup]
     @Query(sort: \ReminderList.sortOrder, order: .forward) private var lists: [ReminderList]
@@ -111,11 +116,6 @@ struct AreaTasksView: View {
             .scrollDismissesKeyboard(.interactively)
             .simultaneousGesture(TapGesture().onEnded { quickCaptureFocused = false })
             .refreshable { refresh() }
-            .onChange(of: appState.scrollToTopRequestIDs[areaName] ?? 0) { _, _ in
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo("areaListTop", anchor: .top)
-                }
-            }
         }
         .background(AppTheme.colors.pageBackground.ignoresSafeArea())
     }

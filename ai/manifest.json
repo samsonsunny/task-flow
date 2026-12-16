@@ -12,8 +12,12 @@
     "content": "ai/CONTENT.md"
   },
   "readPolicy": {
-    "always": ["AGENTS.md"],
-    "beforeNavigation": ["ai/INDEX.md"],
+    "always": [
+      "AGENTS.md"
+    ],
+    "beforeNavigation": [
+      "ai/INDEX.md"
+    ],
     "onDemand": "exactly one context doc",
     "avoidRecursiveScan": true
   },
@@ -36,11 +40,8 @@
       "TaskFlow/Utilities",
       "TaskFlow/Views/Components",
       "TaskFlow/Previews",
-      "TaskFlow/Features/Today",
-      "TaskFlow/Features/Search",
       "TaskFlow/Features/Areas",
       "TaskFlow/Features/Editor",
-      "TaskFlow/Features/Settings",
       "TaskFlow/Features/MainTabView.swift"
     ],
     "liveHelpersInLegacyFolder": [
@@ -51,16 +52,17 @@
   },
   "keyFiles": {
     "appEntry": "TaskFlow/App/TaskFlowApp.swift",
-    "rootTabs": "TaskFlow/Features/MainTabView.swift",
     "models": "TaskFlow/Models/TaskItem.swift",
     "domainLocking": "TaskFlow/Models/AreaReconciler.swift",
-    "todayViewModel": "TaskFlow/Features/Today/TodayViewModel.swift",
-    "searchViewModel": "TaskFlow/Features/Search/SearchViewModel.swift",
     "areaViewModel": "TaskFlow/Features/Areas/AreaTasksViewModel.swift",
-    "colors": "TaskFlow/DesignSystem/Colors.swift"
+    "colors": "TaskFlow/DesignSystem/Colors.swift",
+    "rootView": "TaskFlow/Features/MainTabView.swift",
+    "workView": "TaskFlow/Features/Areas/AreaTasksView.swift"
   },
   "fixedTabs": [],
-  "fixedDomains": ["Work"],
+  "fixedDomains": [
+    "Work"
+  ],
   "displayAliases": {},
   "doNotCommit": [
     ".derivedData/",
@@ -73,19 +75,30 @@
     ".DS_Store"
   ],
   "removedAsStale": [
-    "openspec/",
-    "content/",
-    "Docs/",
-    "CHANGELOG.md",
-    ".codex/",
-    ".amazonq/",
     ".agents/tasks/archive/",
+    ".amazonq/",
+    ".codex/",
     ".ralph/",
+    "CHANGELOG.md",
+    "Docs/",
     "TaskFlow/Features/Home/",
+    "TaskFlow/Features/Search/",
+    "TaskFlow/Features/Settings/",
     "TaskFlow/Features/Tasks/Timeline/TimelineView.swift",
     "TaskFlow/Features/Tasks/TodayView.swift",
     "TaskFlow/Features/Tasks/TomorrowView.swift",
-    "TaskFlow/Features/Tasks/UpcomingView.swift"
+    "TaskFlow/Features/Tasks/UpcomingView.swift",
+    "TaskFlow/Features/Today/",
+    "TaskFlow/Utilities/InteractivePopGestureEnabler.swift",
+    "TaskFlow/Utilities/ScrollAnimationController.swift",
+    "TaskFlow/Utilities/TabBarVisibilityAdjuster.swift",
+    "TaskFlow/Views/Components/BulkActionsToolbar.swift",
+    "TaskFlow/Views/Components/ConfirmationOverlay.swift",
+    "TaskFlow/Views/Components/FloatingAddButton.swift",
+    "TaskFlow/Views/Components/NonDismissingTextField.swift",
+    "TaskFlow/Views/Components/SyncRefresh.swift",
+    "content/",
+    "openspec/"
   ],
   "staleSinceCommit": "0c991b4",
   "testSourcesPresent": false,

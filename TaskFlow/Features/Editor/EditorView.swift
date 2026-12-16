@@ -45,86 +45,111 @@ struct ReminderEditorView: View {
     }
 
     private var editorContent: some View {
+        editorBase
+            .sheet(item: $editingSubtask) { subtask in
+                ReminderEditorView(task: subtask)
+            }
+            .sheet(item: $subtaskScheduleConfig) { config in
+                TaskScheduleDatePickerSheet(
+                    isPresented: subtaskSchedulePresented,
+                    initialDueDate: config.subtask.dueDate,
+                    initialFocus: config.subtask.dueDate == nil ? .date : .time,
+                    onCommit: { dueDate, hasTime in
+                        viewModel?.scheduleSubtask(config.subtask, dueDate: dueDate, hasTime: hasTime)
+                    }
+                )
+            }
+    }
+
+    private var editorBase: some View {
+        editorForm
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .onAppear(perform: handleAppear)
+            .onChange(of: reminderLists) { _, newValue in
+                handleReminderListsChange(newValue)
+            }
+            .onChange(of: reminderTags) { _, newValue in
+                handleReminderTagsChange(newValue)
+            }
+            .onChange(of: expandedPicker) { _, _ in
+                handleExpandedPickerChange()
+            }
+            .toolbar { editorToolbar }
+    }
+
+    private var subtaskSchedulePresented: Binding<Bool> {
+        Binding(
+            get: { subtaskScheduleConfig != nil },
+            set: { if !$0 { subtaskScheduleConfig = nil } }
+        )
+    }
+
+    private func handleReminderListsChange(_ newValue: [ReminderList]) {
+        viewModel?.update(reminderLists: newValue, reminderTags: reminderTags)
+    }
+
+    private func handleReminderTagsChange(_ newValue: [ReminderTag]) {
+        viewModel?.update(reminderLists: reminderLists, reminderTags: newValue)
+    }
+
+    private func handleExpandedPickerChange() {
+        isTitleFocused = false
+    }
+
+    private var editorForm: some View {
         Form {
             contentSection
             scheduleSection
-            if let parent = task, parent.parentTask == nil {
-                subtaskSection(for: parent)
-            }
+            subtaskSectionIfNeeded
         }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            let vm = ReminderEditorViewModel(
-                modelContext: modelContext,
-                task: task,
-                reminderLists: reminderLists,
-                reminderTags: reminderTags,
-                initialDate: initialDate,
-                initialListID: initialListID,
-                initialTitle: initialTitle
-            )
-            viewModel = vm
-            if task == nil {
-                isTitleFocused = true
-            }
-        }
-        .onChange(of: reminderLists) { _, newValue in
-            viewModel?.update(reminderLists: newValue, reminderTags: reminderTags)
-        }
-        .onChange(of: reminderTags) { _, newValue in
-            viewModel?.update(reminderLists: reminderLists, reminderTags: newValue)
-        }
-        .onChange(of: expandedPicker) { _, _ in isTitleFocused = false }
-        .refreshOnModelContextSave {
-            viewModel?.update(reminderLists: reminderLists, reminderTags: reminderTags)
-        }
-        .toolbar {
-            if embedInNavigationStack {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        handleClose()
-                    } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .accessibilityIdentifier("reminder-editor-close")
-                }
-            }
+    }
 
-            ToolbarItem(placement: .topBarTrailing) {
-                if viewModel?.isDirty == true, viewModel?.draft.normalizedTitle.isEmpty == false {
-                    Button {
-                        saveReminder()
-                    } label: {
-                        Image(systemName: "checkmark")
-                    }
-                    .accessibilityIdentifier("reminder-editor-save")
+    @ViewBuilder
+    private var subtaskSectionIfNeeded: some View {
+        if let parent = task, parent.parentTask == nil {
+            subtaskSection(for: parent)
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var editorToolbar: some ToolbarContent {
+        if embedInNavigationStack {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    handleClose()
+                } label: {
+                    Image(systemName: "xmark")
                 }
+                .accessibilityIdentifier("reminder-editor-close")
             }
         }
-        .sheet(item: $editingSubtask) { subtask in
-            ReminderEditorView(task: subtask)
-        }
-        .sheet(item: $subtaskScheduleConfig) { config in
-            TaskScheduleDatePickerSheet(
-                isPresented: Binding(
-                    get: { subtaskScheduleConfig != nil },
-                    set: { if !$0 { subtaskScheduleConfig = nil } }
-                ),
-                initialDueDate: config.subtask.dueDate,
-                initialFocus: config.subtask.dueDate == nil ? .date : .time,
-                onCommit: { dueDate, hasTime in
-                    viewModel?.scheduleSubtask(config.subtask, dueDate: dueDate, hasTime: hasTime)
+
+        ToolbarItem(placement: .topBarTrailing) {
+            if viewModel?.isDirty == true, viewModel?.draft.normalizedTitle.isEmpty == false {
+                Button {
+                    saveReminder()
+                } label: {
+                    Image(systemName: "checkmark")
                 }
-            )
-        }
-        .alert("Discard Changes?", isPresented: .constant(false)) {
-            Button("Keep Editing", role: .cancel) {}
-            Button("Discard", role: .destructive) {
-                dismiss()
+                .accessibilityIdentifier("reminder-editor-save")
             }
-        } message: {
-            Text("Your draft has unsaved changes.")
+        }
+    }
+
+    private func handleAppear() {
+        let vm = ReminderEditorViewModel(
+            modelContext: modelContext,
+            task: task,
+            reminderLists: reminderLists,
+            reminderTags: reminderTags,
+            initialDate: initialDate,
+            initialListID: initialListID,
+            initialTitle: initialTitle
+        )
+        viewModel = vm
+        if task == nil {
+            isTitleFocused = true
         }
     }
 
