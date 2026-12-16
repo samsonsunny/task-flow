@@ -77,15 +77,20 @@ struct AreaTasksView: View {
 
     @ViewBuilder
     private var listContent: some View {
-        let tasks = viewModel?.tasks ?? []
+        let tasks = viewModel?.filteredTasks() ?? []
         let todayTasks = viewModel?.todayTasks ?? []
+        let selectedFilter = viewModel?.selectedFilter ?? .all
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
-                    todaySection(tasks: todayTasks)
+                    filterBar(selected: selectedFilter)
+
+                    if selectedFilter == .all {
+                        todaySection(tasks: todayTasks)
+                    }
 
                     if !tasks.isEmpty {
-                        listSummary(for: tasks)
+                        listSummary(for: tasks, filter: selectedFilter)
 
                         taskRows(tasks)
                             .clipShape(RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous))
@@ -93,6 +98,8 @@ struct AreaTasksView: View {
                                 RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
                                     .fill(Color(.secondarySystemGroupedBackground))
                             )
+                    } else if selectedFilter != .all {
+                        emptyFilterState(for: selectedFilter)
                     }
                 }
                 .id("areaListTop")
@@ -294,9 +301,9 @@ struct AreaTasksView: View {
         .accessibilityIdentifier("area-add-today")
     }
 
-    private func listSummary(for tasks: [TaskItem]) -> some View {
+    private func listSummary(for tasks: [TaskItem], filter: AreaTaskFilter) -> some View {
         HStack(spacing: 6) {
-            Text(tasks.count == 1 ? "1 task" : "\(tasks.count) tasks")
+            Text(summaryTitle(for: tasks, filter: filter))
                 .font(AppTheme.fonts.captionSemibold)
                 .foregroundStyle(AppTheme.colors.textSecondary)
 
@@ -304,6 +311,89 @@ struct AreaTasksView: View {
         }
         .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
+    }
+
+    private func summaryTitle(for tasks: [TaskItem], filter: AreaTaskFilter) -> String {
+        let countLabel = tasks.count == 1 ? "1 task" : "\(tasks.count) tasks"
+        switch filter {
+        case .all:
+            return countLabel
+        case .today:
+            return "\(countLabel) today"
+        case .scheduled:
+            return "\(countLabel) scheduled"
+        case .noDate:
+            return "\(countLabel) with no date"
+        }
+    }
+
+    private func filterBar(selected: AreaTaskFilter) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 8) {
+                ForEach(AreaTaskFilter.allCases) { filter in
+                    let isSelected = selected == filter
+                    Button {
+                        viewModel?.selectFilter(filter)
+                    } label: {
+                        Text(filter.title)
+                            .font(AppTheme.fonts.captionSemibold)
+                            .foregroundStyle(isSelected ? AppTheme.colors.textOnTint : AppTheme.colors.textSecondary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(
+                                Capsule().fill(isSelected ? AppTheme.colors.tint : Color(.secondarySystemGroupedBackground))
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("area-filter-\(filter.rawValue)")
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, 4)
+            .padding(.vertical, 2)
+        }
+        .scrollIndicators(.hidden)
+        .accessibilityIdentifier("area-filter-bar")
+    }
+
+    @ViewBuilder
+    private func emptyFilterState(for filter: AreaTaskFilter) -> some View {
+        VStack(spacing: 6) {
+            Text(emptyFilterTitle(for: filter))
+                .font(AppTheme.fonts.subheadlineSemibold)
+                .foregroundStyle(AppTheme.colors.textPrimary)
+            Text(emptyFilterMessage(for: filter))
+                .font(AppTheme.fonts.caption)
+                .foregroundStyle(AppTheme.colors.textSecondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 28)
+        .background(
+            RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
+    }
+
+    private func emptyFilterTitle(for filter: AreaTaskFilter) -> String {
+        switch filter {
+        case .all, .today:
+            return "No tasks"
+        case .scheduled:
+            return "No scheduled tasks"
+        case .noDate:
+            return "No undated tasks"
+        }
+    }
+
+    private func emptyFilterMessage(for filter: AreaTaskFilter) -> String {
+        switch filter {
+        case .all, .today:
+            return "Add a task to get started."
+        case .scheduled:
+            return "Tasks scheduled after today will appear here."
+        case .noDate:
+            return "Tasks without a due date will appear here."
+        }
     }
 
     private func bootstrap() {

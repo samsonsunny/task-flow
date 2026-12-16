@@ -1,6 +1,24 @@
 import SwiftUI
 import SwiftData
 
+enum AreaTaskFilter: String, CaseIterable, Identifiable {
+    case all
+    case today
+    case scheduled
+    case noDate
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .all: return "All"
+        case .today: return "Today"
+        case .scheduled: return "Scheduled"
+        case .noDate: return "No Date"
+        }
+    }
+}
+
 /// The flat task list behind the Work tab.
 ///
 /// Every incomplete work task is shown, dated or not, newest created first.
@@ -17,6 +35,7 @@ final class AreaTasksViewModel {
     private(set) var area: ReminderListGroup?
     private(set) var tasks: [TaskItem] = []
     private(set) var todayTasks: [TaskItem] = []
+    private(set) var selectedFilter: AreaTaskFilter = .all
     private(set) var pendingUndo: CompletionUndo?
 
     private var undoToken = UUID()
@@ -90,6 +109,25 @@ final class AreaTasksViewModel {
             }
     }
 
+    func selectFilter(_ filter: AreaTaskFilter) {
+        guard selectedFilter != filter else { return }
+        selectedFilter = filter
+    }
+
+    func filteredTasks(now: Date = Date()) -> [TaskItem] {
+        let todayStart = Calendar.current.startOfDay(for: now)
+        switch selectedFilter {
+        case .all:
+            return tasks
+        case .today:
+            return todayTasks
+        case .scheduled:
+            return tasks.filter { isUpcoming($0, now: now, todayStart: todayStart) }
+        case .noDate:
+            return tasks.filter { $0.dueDate == nil && $0.isCompleted != true }
+        }
+    }
+
     private func isDueTodayOrOverdue(_ task: TaskItem, now: Date, todayStart: Date) -> Bool {
         guard !(task.isCompleted ?? false), let dueDate = task.dueDate else { return false }
         if task.hasTime == true {
@@ -105,6 +143,14 @@ final class AreaTasksViewModel {
             return dueDate < now
         }
         return Calendar.current.startOfDay(for: dueDate) < todayStart
+    }
+
+    private func isUpcoming(_ task: TaskItem, now: Date, todayStart: Date) -> Bool {
+        guard !(task.isCompleted ?? false), let dueDate = task.dueDate else { return false }
+        if task.hasTime == true {
+            return !Calendar.current.isDate(dueDate, inSameDayAs: now) && dueDate >= now
+        }
+        return Calendar.current.startOfDay(for: dueDate) > todayStart
     }
 
     // MARK: - Mutations
