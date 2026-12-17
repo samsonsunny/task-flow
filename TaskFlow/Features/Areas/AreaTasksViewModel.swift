@@ -2,19 +2,19 @@ import SwiftUI
 import SwiftData
 
 enum AreaTaskFilter: String, CaseIterable, Identifiable {
-    case all
     case today
-    case scheduled
-    case noDate
+    case upcoming
+    case someday
+    case completed
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .all: return "All"
         case .today: return "Today"
-        case .scheduled: return "Scheduled"
-        case .noDate: return "No Date"
+        case .upcoming: return "Upcoming"
+        case .someday: return "Someday"
+        case .completed: return "Completed"
         }
     }
 }
@@ -35,7 +35,10 @@ final class AreaTasksViewModel {
     private(set) var area: ReminderListGroup?
     private(set) var tasks: [TaskItem] = []
     private(set) var todayTasks: [TaskItem] = []
-    private(set) var selectedFilter: AreaTaskFilter = .all
+    private(set) var upcomingTasks: [TaskItem] = []
+    private(set) var somedayTasks: [TaskItem] = []
+    private(set) var completedTasks: [TaskItem] = []
+    private(set) var selectedFilter: AreaTaskFilter = .today
     private(set) var pendingUndo: CompletionUndo?
 
     private var undoToken = UUID()
@@ -61,6 +64,9 @@ final class AreaTasksViewModel {
             self.area = nil
             tasks = []
             todayTasks = []
+            upcomingTasks = []
+            somedayTasks = []
+            completedTasks = []
             return
         }
         self.area = area
@@ -71,29 +77,18 @@ final class AreaTasksViewModel {
                 .map(\.persistentModelID)
         )
 
-        tasks = allTasks
-            .filter { task in
-                let isPendingUndo = pendingUndo?.id == task.persistentModelID
-                guard task.isCompleted != true || isPendingUndo,
-                      let listID = task.reminderList?.persistentModelID
-                else { return false }
-                return areaListIDs.contains(listID)
-            }
-            .sorted { lhs, rhs in
-                let lhsCompleted = lhs.isCompleted ?? false
-                let rhsCompleted = rhs.isCompleted ?? false
-                if lhsCompleted != rhsCompleted {
-                    return !lhsCompleted
-                }
-                let lhsDate = lhs.createdAt ?? .distantPast
-                let rhsDate = rhs.createdAt ?? .distantPast
-                if lhsDate != rhsDate { return lhsDate > rhsDate }
-                // Stable tiebreak: seeded fixtures and bulk sync can share a timestamp.
-                return (lhs.taskId ?? "") < (rhs.taskId ?? "")
-            }
+        let filteredByArea = allTasks.filter { task in
+            let isPendingUndo = pendingUndo?.id == task.persistentModelID
+            if isPendingUndo { return true }
+            guard let listID = task.reminderList?.persistentModelID else { return false }
+            return areaListIDs.contains(listID)
+        }
 
         let todayStart = Calendar.current.startOfDay(for: now)
-        todayTasks = tasks
+        let activeTasks = filteredByArea.filter { ($0.isCompleted ?? false) == false || pendingUndo?.id == $0.persistentModelID }
+
+        // Today: overdue incomplete + due today (incomplete). Exclude completed.
+        todayTasks = activeTasks
             .filter { isDueTodayOrOverdue($0, now: now, todayStart: todayStart) }
             .sorted { lhs, rhs in
                 let lOverdue = isOverdue(lhs, now: now, todayStart: todayStart)
@@ -107,6 +102,42 @@ final class AreaTasksViewModel {
                 if lhsCreated != rhsCreated { return lhsCreated < rhsCreated }
                 return (lhs.taskId ?? "") < (rhs.taskId ?? "")
             }
+
+        // Upcoming: incomplete tasks with a due date after today. Exclude overdue, today, no date, completed.
+        upcomingTasks = activeTasks
+            .filter { isUpcoming($0, now: now, todayStart: todayStart) }
+            .sorted { lhs, rhs in
+                let lhsDate = lhs.dueDate ?? .distantFuture
+                let rhsDate = rhs.dueDate ?? .distantFuture
+                if lhsDate != rhsDate { return lhsDate < rhsDate }
+                let lhsCreated = lhs.createdAt ?? .distantPast
+                let rhsCreated = rhs.createdAt ?? .distantPast
+                if lhsCreated != rhsCreated { return lhsCreated < rhsCreated }
+                return (lhs.taskId ?? "") < (rhs.taskId ?? "")
+            }
+
+        // Someday: incomplete tasks without a due date.
+        somedayTasks = activeTasks
+            .filter { $0.dueDate == nil }
+            .sorted { lhs, rhs in
+                let lhsDate = lhs.createdAt ?? .distantPast
+                let rhsDate = rhs.createdAt ?? .distantPast
+                if lhsDate != rhsDate { return lhsDate > rhsDate }
+                return (lhs.taskId ?? "") < (rhs.taskId ?? "")
+            }
+
+        // Completed: tasks marked completed regardless of previous due date.
+        completedTasks = filteredByArea
+            .filter { ($0.isCompleted ?? false) == true }
+            .sorted { lhs, rhs in
+                let lhsDate = lhs.completionDate ?? lhs.createdAt ?? .distantPast
+                let rhsDate = rhs.completionDate ?? rhs.createdAt ?? .distantPast
+                if lhsDate != rhsDate { return lhsDate > rhsDate }
+                return (lhs.taskId ?? "") < (rhs.taskId ?? "")
+            }
+
+        // Back-compat: tasks list used by some UI; keep as all active in default sense (not required). We'll set to empty to avoid misuse.
+        tasks = []
     }
 
     func selectFilter(_ filter: AreaTaskFilter) {
@@ -115,16 +146,15 @@ final class AreaTasksViewModel {
     }
 
     func filteredTasks(now: Date = Date()) -> [TaskItem] {
-        let todayStart = Calendar.current.startOfDay(for: now)
         switch selectedFilter {
-        case .all:
-            return tasks
         case .today:
             return todayTasks
-        case .scheduled:
-            return tasks.filter { isUpcoming($0, now: now, todayStart: todayStart) }
-        case .noDate:
-            return tasks.filter { $0.dueDate == nil && $0.isCompleted != true }
+        case .upcoming:
+            return upcomingTasks
+        case .someday:
+            return somedayTasks
+        case .completed:
+            return completedTasks
         }
     }
 

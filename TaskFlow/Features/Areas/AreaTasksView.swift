@@ -84,17 +84,15 @@ struct AreaTasksView: View {
     private var listContent: some View {
         let tasks = viewModel?.filteredTasks() ?? []
         let todayTasks = viewModel?.todayTasks ?? []
-        let selectedFilter = viewModel?.selectedFilter ?? .all
+        let selectedFilter = viewModel?.selectedFilter ?? .today
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     filterBar(selected: selectedFilter)
 
-                    if selectedFilter == .all {
-                        todaySection(tasks: todayTasks)
-                    }
-
-                    if !tasks.isEmpty {
+                    if selectedFilter == .today {
+                        todaySection(tasks: viewModel?.todayTasks ?? [])
+                    } else if !tasks.isEmpty {
                         listSummary(for: tasks, filter: selectedFilter)
 
                         taskRows(tasks)
@@ -103,7 +101,7 @@ struct AreaTasksView: View {
                                 RoundedRectangle(cornerRadius: AppRadius.extraLarge, style: .continuous)
                                     .fill(Color(.secondarySystemGroupedBackground))
                             )
-                    } else if selectedFilter != .all {
+                    } else {
                         emptyFilterState(for: selectedFilter)
                     }
                 }
@@ -316,14 +314,14 @@ struct AreaTasksView: View {
     private func summaryTitle(for tasks: [TaskItem], filter: AreaTaskFilter) -> String {
         let countLabel = tasks.count == 1 ? "1 task" : "\(tasks.count) tasks"
         switch filter {
-        case .all:
-            return countLabel
         case .today:
-            return "\(countLabel) today"
-        case .scheduled:
-            return "\(countLabel) scheduled"
-        case .noDate:
-            return "\(countLabel) with no date"
+            return countLabel
+        case .upcoming:
+            return countLabel
+        case .someday:
+            return countLabel
+        case .completed:
+            return countLabel
         }
     }
 
@@ -376,23 +374,27 @@ struct AreaTasksView: View {
 
     private func emptyFilterTitle(for filter: AreaTaskFilter) -> String {
         switch filter {
-        case .all, .today:
-            return "No tasks"
-        case .scheduled:
-            return "No scheduled tasks"
-        case .noDate:
-            return "No undated tasks"
+        case .today:
+            return "No tasks to focus on today"
+        case .upcoming:
+            return "No upcoming tasks"
+        case .someday:
+            return "No unscheduled tasks"
+        case .completed:
+            return "No completed tasks yet"
         }
     }
 
     private func emptyFilterMessage(for filter: AreaTaskFilter) -> String {
         switch filter {
-        case .all, .today:
+        case .today:
             return "Add a task to get started."
-        case .scheduled:
+        case .upcoming:
             return "Tasks scheduled after today will appear here."
-        case .noDate:
+        case .someday:
             return "Tasks without a due date will appear here."
+        case .completed:
+            return "Completed tasks will appear here."
         }
     }
 
