@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "app-store-scraper": "^0.18.0",
-    "playwright": "^1.60.0"
-  }
-}

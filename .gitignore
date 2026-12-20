@@ -23,6 +23,5 @@ DerivedData/
 # Secrets
 .env
 
-# Agent state
-.ralph/
+# Agent/local state
 .email-agent/
